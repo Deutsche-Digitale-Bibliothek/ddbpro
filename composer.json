@@ -83,7 +83,7 @@
         "drupal/redirect": "^1.13",
         "drupal/redis": "^1.11",
         "drupal/search_api": "^1.41",
-        "drupal/selective_better_exposed_filters": "^3.0@beta",
+        "drupal/selective_better_exposed_filters": "^4.0@beta",
         "drupal/simple_sitemap": "^4.2.3",
         "drupal/smtp": "^1.4",
         "drupal/spamspan": "^3.2.2",
