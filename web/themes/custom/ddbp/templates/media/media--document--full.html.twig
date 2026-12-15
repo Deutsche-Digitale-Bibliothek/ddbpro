@@ -79,12 +79,12 @@
               {% endif %}
 
               {# last update #}
-              {% if file %}
+              {% if file and file.getChangedTime %}
                 <dt class="node-table__item-label">
                   {{ 'Letzte Aktualisierung:' | t }}
                 </dt>
                 <dd class="node-table__item-value">
-                  {{ file.getCreatedTime|date('d.m.Y') }}
+                  {{ file.getChangedTime|date('d.m.Y') }}
                 </dd>
               {% endif %}
 

@@ -2,13 +2,15 @@
 
 namespace Drupal\ddbp_responsive_image\Plugin\Field\FieldFormatter;
 
-use Drupal\file\Entity\File;
-use Drupal\Core\Field\FieldItemListInterface;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Field\Plugin\Field\FieldFormatter\EntityReferenceFormatterBase;
-use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drupal\image\Entity\ImageStyle;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\Plugin\Field\FieldFormatter\EntityReferenceFormatterBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\file\FileInterface;
+use Drupal\image\Entity\ImageStyle;
+use Drupal\taxonomy\TermInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of a media formatter, which outputs multiple
@@ -154,192 +156,93 @@ class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = [];
     $styles = [];
-
-    $view_mode = $this->getSetting('image_style_0px');
-    $styles[] = \Drupal::entityTypeManager()->getStorage('image_style')->load($view_mode);
-
-    $view_mode = $this->getSetting('image_style_421px');
-    $styles[] = \Drupal::entityTypeManager()->getStorage('image_style')->load($view_mode);
-
-    $view_mode = $this->getSetting('image_style_701px');
-    $styles[] = \Drupal::entityTypeManager()->getStorage('image_style')->load($view_mode);
-
-    $view_mode = $this->getSetting('image_style_1181px');
-    $styles[] = \Drupal::entityTypeManager()->getStorage('image_style')->load($view_mode);
-
-    $view_mode = $this->getSetting('image_style_1481px');
-    $styles[] = \Drupal::entityTypeManager()->getStorage('image_style')->load($view_mode);
-
-    $medias = $this->getEntitiesToView($items, $langcode);
-
-    $image_breakpoints = array_keys($this->defaultSettings());
-
-    foreach ($medias as $delta => $media) {
-      if ($media->bundle() == 'image') {
-        $image_data = $media->get('field_media_image')->first()->getValue();
-        $image_alt = $media->get('field_media_image')->first()->get('alt')->getString();
-        $image_title = $media->get('name')->getString();
-        $image_desc = $media->get('field_description')->value;
-        $image_author = $media->get('field_author')->value;
-        // copyright info
-        $image_copyright = empty($media->get('field_copyright')->value)
-          ? ''
-          : $media->get('field_copyright')->value;
-        $image_license = '';
-        $image_license_link = '';
-
-        if ($media->get('field_document_license')->entity instanceof \Drupal\taxonomy\Entity\Term) {
-          $term = $media->get('field_document_license')->entity;
-          
-          $license_name = $term->getName();
-          $licence_abbreviation = $term->get('field_abbreviation')->getString();
-          
-          $image_license = $licence_abbreviation ?: $license_name;
-          $image_license_link = $term->get('field_link')->first()?->getUrl()->toString();
-        }
-        $image_copyright_link = $media->get('field_link')->first()
-          ? $media->get('field_link')->first()->getUrl()->toString()
-          : '';
-        $image_url = NULL;
-        $id = $image_data['target_id'];
-
-        if (is_numeric($id)) {
-          if ($file = File::load($id)) {
-            $file_uri = $file->getFileUri();
-
-            if ($styles == NULL && $file_uri) {
-              $elements[$delta] = [
-                '#markup' => \Drupal::service('file_url_generator')->generateAbsoluteString($file_uri)
-              ];
-            } else {
-              $image = \Drupal::service('image.factory')->get($file_uri);
-              $image_src = $image->getSource();
-              $image_original = \Drupal::service('file_url_generator')->generateAbsoluteString($image_src);
-
-              $elements[$delta] = [
-                'images' => [],
-                '#cache' => [
-                  'max-age' => 0,
-                  'contexts' => [],
-                  'tags' => $media->getCacheTags(),
-                ],
-              ];
-
-              $cnt = 0;
-
-              $image_default_original = [];
-
-              foreach ($styles as $style) {
-                $image_bp = ltrim($image_breakpoints[$cnt], 'image_style_');
-
-                if ($style === NULL) {
-                  $elements[$delta]['images'][] = [
-                    'src' => [
-                      '#type'=>'markup',
-                      '#markup' => $image_original,
-                    ],
-                    'alt' => [
-                      '#type'=>'markup',
-                      '#markup' => $image_alt,
-                    ],
-                    'title' => [
-                      '#type'=>'markup',
-                      '#markup' => $image_title,
-                    ],
-                    'description' => [
-                      '#type'=>'markup',
-                      '#markup' => $image_desc,
-                    ],
-                    'author' => [
-                      '#type'=>'markup',
-                      '#markup' => $image_author,
-                    ],
-                  ];
-                } else {
-                  $image_uri = $style->buildUri($image_src);
-
-                  // Generate image style file if it doesn't exist
-                  if (!file_exists($image_uri)) {
-                    $style->createDerivative($image_src, $image_uri);
-                  }
-
-                  $image_url = $style->buildUrl($image_src);
-                  $image_url = preg_replace('/(\?(.*)?itok=(.*))$/', '', $image_url, 1);
-
-                  $image_copy_style = \Drupal::entityTypeManager()->getStorage('image_style')->load('scale_small_xs');
-                  $image_copy_url = $image_copy_style->buildUrl($image_src);
-
-                  if (end($styles)) {
-                    $image_default_original = [
-                      'src' => [
-                        '#type' => 'markup',
-                        '#markup' => $image_url,
-                      ],
-                      'alt' => [
-                        '#type' => 'markup',
-                        '#markup' => $image_alt,
-                        ],
-                      'title' => [
-                        '#type' => 'markup',
-                        '#markup' => $image_title,
-                        ],
-                      'description' => [
-                        '#type' => 'markup',
-                        '#markup' => $image_desc,
-                      ],
-                      'author' => [
-                        '#type'=>'markup',
-                        '#markup' => $image_author,
-                      ],
-                      'uri' => [
-                        '#type' => 'markup',
-                        '#markup' => $image_src,
-                      ],
-                    ];
-                  }
-                  $pos = mb_strpos($image_title, 'ddbp_theme');
-                  if ($pos === false || $pos > 0) {
-                    $image_default_original['copyright'] = array_filter([
-                      'image' => $image_copy_url,
-                      'title' => $image_title,
-                      'text' => $image_copyright,
-                      'license' => $image_license,
-                      'license_link' => $image_license_link,
-                      'link' => $image_copyright_link,
-                    ], function($value) {
-                      return !empty($value);
-                    });
-                  }
-                  $elements[$delta]['images'][] = [
-                    'src' => [
-                      '#type' => 'markup',
-                      '#markup' => $image_url,
-                    ],
-                    'media' => [
-                      '#type' => 'markup',
-                      '#markup' => '(min-width: ' . $image_bp . ')',
-                    ],
-                  ];
-                }
-
-                $cnt++;
-              }
-
-              $elements[$delta]['images'] = array_reverse($elements[$delta]['images'], true);
-
-              // default original image - XL
-              $elements[$delta]['images'][] = $image_default_original;
-            }
-          }
-        }
-      } else {
-        \Drupal::messenger()->addMessage(t('The Media Image URL is planned to be used only on media references to image fields.'), 'warning');
+    $generator = \Drupal::service('file_url_generator');
+    $cache = new CacheableMetadata();
+    $cache->addCacheContexts(['url.site']);
+    foreach (array_keys(self::defaultSettings()) as $key) {
+      $name = $this->getSetting($key);
+      $style = $name && $name !== 'default' ? ImageStyle::load($name) : NULL;
+      $styles[substr($key, strlen('image_style_'))] = $style;
+      if ($style) {
+        $cache->addCacheableDependency($style);
       }
-
-      // getting a single default image, if any
-      $elements[$delta]['images'] = array_unique($elements[$delta]['images'], SORT_REGULAR);
+    }
+    $thumbnail = ImageStyle::load('scale_small_xs');
+    if ($thumbnail) {
+      $cache->addCacheableDependency($thumbnail);
     }
 
+    $field_cache = clone $cache;
+    foreach ($this->getEntitiesToView($items, $langcode) as $delta => $media) {
+      $item_cache = clone $cache;
+      $item_cache->addCacheableDependency($media);
+      $field_cache->addCacheableDependency($media);
+      if ($media->bundle() !== 'image') {
+        $this->messenger()->addWarning($this->t('The Media Image URL is planned to be used only on media references to image fields.'));
+        continue;
+      }
+
+      $image = $media->get('field_media_image')->first();
+      $file = $image?->entity;
+      if (!$file instanceof FileInterface || !$file->getFileUri()) {
+        continue;
+      }
+      $item_cache->addCacheableDependency($file);
+      $uri = $file->getFileUri();
+      $original = $generator->generateAbsoluteString($uri);
+      $title = $media->get('name')->getString();
+      $description = $media->get('field_description');
+      $fallback = [
+        'alt' => ['#markup' => $image->alt],
+        'title' => ['#markup' => $title],
+        'description' => $description->isEmpty() ? [] : [
+          '#type' => 'processed_text',
+          '#text' => $description->value,
+          '#format' => $description->format,
+          '#langcode' => $langcode,
+        ],
+        'author' => ['#markup' => $media->get('field_author')->value],
+        'uri' => ['#markup' => $uri],
+      ];
+
+      if (!str_starts_with($title, 'ddbp_theme')) {
+        $term = $media->get('field_document_license')->entity;
+        $copyright = [
+          'image' => $thumbnail?->buildUrl($uri) ?? $original,
+          'title' => $title,
+          'text' => $media->get('field_copyright')->value,
+          'link' => $media->get('field_link')->first()?->getUrl()->toString(),
+        ];
+        if ($term instanceof TermInterface) {
+          $item_cache->addCacheableDependency($term);
+          $copyright['license'] = $term->get('field_abbreviation')->getString() ?: $term->getName();
+          $copyright['license_link'] = $term->get('field_link')->first()?->getUrl()->toString();
+        }
+        $fallback['copyright'] = array_filter($copyright);
+      }
+
+      $images = [];
+      $fallback_url = $original;
+      foreach ($styles as $breakpoint => $style) {
+        // A default breakpoint must override the next smaller styled source.
+        $fallback_url = $style?->buildUrl($uri) ?? $original;
+        $images[] = [
+          'src' => ['#markup' => $fallback_url],
+          'media' => ['#markup' => '(min-width: ' . $breakpoint . ')'],
+        ];
+      }
+
+      // The theme renders individual sources directly, bypassing the field.
+      $fallback['src'] = ['#markup' => $fallback_url];
+      $item_cache->applyTo($fallback['src']);
+      $images = array_reverse($images);
+      $images[] = $fallback;
+      $elements[$delta] = ['images' => $images];
+      $item_cache->applyTo($elements[$delta]);
+      $field_cache = $field_cache->merge($item_cache);
+    }
+
+    $field_cache->applyTo($elements);
     return $elements;
   }
 

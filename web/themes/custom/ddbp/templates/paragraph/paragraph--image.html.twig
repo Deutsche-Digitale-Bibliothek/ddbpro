@@ -8,11 +8,10 @@
 
 {% set imageItems = content.field_image[0]|default(null) %}
 {% set images = imageItems ? imageItems.images : [] %}
-{% set imageDefault = images[images|length - 1] %}
+{% set imageDefault = images|last %}
 {% set imageAlt = imageDefault.alt['#markup'] %}
-{% set imageDescription = imageDefault.description['#markup'] %}
+{% set imageDescription = imageDefault.description %}
 {% set imageUri = imageDefault.uri['#markup'] %}
-{% set src = imageUri|image_style('content_image_small_xl') %}
 {% set imageCopyright = imageDefault.copyright %}
 
 {% block paragraph %}
@@ -20,16 +19,16 @@
     <div class="paragraph-inner">
 
       {# set custom image bc of the width and different image style #}
-      {% if display == 'klein' %}
+      {% if display == 'klein' and imageUri %}
         <figure>
           <picture class="responsive-image">
-            <img src="{{ src }}" class="responsive-image__img" alt="{{ imageAlt }}">
+            <img src="{{ imageUri|image_style('content_image_small_xl') }}" class="responsive-image__img" alt="{{ imageAlt }}">
           </picture>
           {# description #}
           {% if imageDescription %}
             <figcaption class="responsive-image__desc">
               <div class="text-formatted">
-                {{- imageDescription|raw -}}
+                {{- imageDescription -}}
               </div>
             </figcaption>
           {% endif %}
@@ -37,7 +36,7 @@
         {# copyright #}
         {% if imageCopyright %}
           <div class="responsive-image__copyright"
-            {% if imageCopyright.link %}data-link={{ imageCopyright.link }}{% endif %}>
+            {% if imageCopyright.link %}data-link="{{ imageCopyright.link }}"{% endif %}>
             <div class="responsive-image__copyright-image"
               style="background-image: url('{{ imageCopyright.image }}')">
             </div>
@@ -57,14 +56,14 @@
               {%- endfor -%}
               {%- if imageCopyright.license is not empty and imageCopyright.license_link is not empty -%}
                 |<span data-link="{{-imageCopyright.license_link -}}">{{- imageCopyright.license -}}</span>
-              {%- elseif copyright.license is not empty -%}
+              {%- elseif imageCopyright.license is not empty -%}
                 |<span>{{- imageCopyright.license -}}</span>
               {%- endif -%}
             </div>
           </div>
         {% endif %}
       
-      {% else %}
+      {% elseif images %}
         {% set responsiveImage = {
           images: images,
           description: true,

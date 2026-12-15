@@ -30,10 +30,10 @@
   {# description #}
   {% if responsiveImage.description %}
     {% for img in responsiveImage.images %}
-      {% if img.description['#markup'] %}
+      {% if img.description %}
         <figcaption class="responsive-image__desc">
           <div class="text-formatted">
-            {{- img.description['#markup']|raw -}}
+            {{- img.description -}}
           </div>
         </figcaption>
       {% endif %}
@@ -48,7 +48,7 @@
       {% set copyright = defaultImage.copyright %}
       {# link must be added with JS otherwise the markup breakes if the image is inside the <a> #}
       <div class="responsive-image__copyright"
-        {% if copyright.link %}data-link={{ copyright.link }}{% endif %}>
+        {% if copyright.link %}data-link="{{ copyright.link }}"{% endif %}>
         <div class="responsive-image__copyright-image"
           style="background-image: url('{{ copyright.image }}')">
         </div>

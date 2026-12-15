@@ -52,7 +52,7 @@
     </div>
     <div class="document-teaser-big__updated">
       <span>{{ 'Letzte Aktualisierung' | t }}</span>
-      {{ file.getCreatedTime|date('d.m.Y') }}
+      {{ file and file.getChangedTime ? file.getChangedTime|date('d.m.Y') : '–' }}
     </div>
     <div class="document-teaser-big__download">
       <a href="{{ detailUrl }}"
