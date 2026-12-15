@@ -3,7 +3,7 @@
 namespace Drupal\ddbp_tools;
 
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\EntityTypeManager;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Path\CurrentPathStack;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Twig\Extension\AbstractExtension;
@@ -11,25 +11,14 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
- * Twig extension with some useful functions and filters.
- *
- * Dependencies are not injected for performance reason.
+ * Twig helpers for DDBpro content, links and file sizes.
  */
 class TwigExtension extends AbstractExtension {
 
-  protected EntityTypeManager $entityTypeManager;
-  protected CurrentPathStack $currentPath;
-
-  /**
-   * Constructor.
-   *
-   * @param EntityTypeManager $entity_type_manager
-   * @param CurrentPathStack $current_path
-   */
-  public function __construct(EntityTypeManager $entity_type_manager, CurrentPathStack $current_path) {
-    $this->entityTypeManager = $entity_type_manager;
-    $this->currentPath = $current_path;
-  }
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly CurrentPathStack $currentPath,
+  ) {}
 
   /**
    * {@inheritdoc}
@@ -47,17 +36,8 @@ class TwigExtension extends AbstractExtension {
   /**
    * {@inheritdoc}
    */
-  public function getFilters() {
-    return array(
-      new TwigFilter('format_bytes', array($this, 'formatBytes')),
-    );
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getName(): string {
-    return 'ddbp_tools_twig_extension';
+  public function getFilters(): array {
+    return [new TwigFilter('format_bytes', [$this, 'formatBytes'])];
   }
 
   /**
@@ -228,22 +208,10 @@ class TwigExtension extends AbstractExtension {
   }
 
   /**
-   * Transform file size to readable number.
-   *
-   * @param $bytes
-   * @param int $precision
-   *
-   * @return string
+   * Formats the file size in megabytes for the media templates.
    */
   public function formatBytes($bytes, $precision = 2): string {
-    $units = array('B', 'KB', 'MB', 'GB', 'TB');
-
-    $bytes = max($bytes, 0);
-    $value = ($bytes / pow(1024, floor(2))); // MB
-
-    $result = round($value, $precision);
-
-    return number_format($result, $precision, ',', '.') . ' ' . 'MB';
+    return number_format(max($bytes, 0) / (1024 ** 2), $precision, ',', '.') . ' MB';
   }
 
   /**

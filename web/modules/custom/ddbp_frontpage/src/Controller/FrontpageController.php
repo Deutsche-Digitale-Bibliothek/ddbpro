@@ -36,12 +36,7 @@ class FrontpageController extends ControllerBase {
    */
   public function generateTitle(): string {
     $page = ConfigPages::config('front_page');
-    if ($page) {
-      if (isset($page->field_title->value)) {
-        return $page->field_title->value;
-      }
-    }
-    return $this->t('Home');
+    return $page->field_title->value ?? $this->t('Home');
   }
 
 }

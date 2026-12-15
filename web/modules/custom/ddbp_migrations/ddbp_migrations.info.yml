@@ -1,7 +1,7 @@
 type: module
 name: DDBP Migrations
 description: 'Imports glossary terms from the DDB XML feed.'
-package: Examples
+package: Custom
 core_version_requirement: ^9 || ^10 || ^11
 dependencies:
   - drupal:migrate

@@ -4,7 +4,6 @@ namespace Drupal\ddbp_tools\Plugin\Field\FieldWidget;
 
 use Drupal\Core\Annotation\Translation;
 use Drupal\Core\Field\Annotation\FieldWidget;
-use Drupal\Core\Field\WidgetInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -18,7 +17,7 @@ use Drupal\Core\Form\FormStateInterface;
  *   }
  * )
  */
-class FactDefaultWidget extends WidgetBase implements WidgetInterface {
+class FactDefaultWidget extends WidgetBase {
   /**
    * Returns the form for a single field widget.
    *
@@ -44,14 +43,14 @@ class FactDefaultWidget extends WidgetBase implements WidgetInterface {
       '#title' => t('Fact label'),
       '#type' => 'textfield',
       '#maxlength' => 250,
-      '#default_value' => isset($item->fact_label) ? $item->fact_label : '',
+      '#default_value' => $item->fact_label ?? '',
     ];
 
     $element['fact_value'] = [
       '#title' => t('Fact value'),
       '#type' => 'text_format',
       '#format' => 'basic_html',
-      '#default_value' => isset($item->fact_value) ? $item->fact_value : '',
+      '#default_value' => $item->fact_value ?? '',
     ];
 
     return $element;

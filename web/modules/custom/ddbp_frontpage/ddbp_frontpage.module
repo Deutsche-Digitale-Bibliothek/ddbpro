@@ -11,16 +11,12 @@ use Drupal\Core\Routing\RouteMatchInterface;
 /**
  * Implements hook_help().
  */
-function ddbp_frontpage_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    // Main module help for the ddbp_frontpage module.
-    case 'help.page.ddbp_frontpage':
-      $output = '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('Provides routes for pages created using the config_pages module.') . '</p>';
-      return $output;
-
-    default:
+function ddbp_frontpage_help($route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name !== 'help.page.ddbp_frontpage') {
+    return NULL;
   }
+  return '<h3>' . t('About') . '</h3>'
+    . '<p>' . t('Provides routes for pages created using the config_pages module.') . '</p>';
 }
 
 /**
@@ -37,33 +33,22 @@ function ddbp_frontpage_gin_content_form_routes() {
 /**
  * Adds sidebar (advanced form group) to front page edit form for better editor UX.
  *
- * Implements hook_form_BASE_FORM_ID_alter().
+ * Implements hook_form_FORM_ID_alter().
  */
-function ddbp_frontpage_form_config_pages_front_page_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  // Add the advanced form group.
-  if (!isset($form['advanced'])) {
-    $form['advanced'] = [
-      '#type' => 'container',
-      '#accortion' => TRUE,
-      '#attributes' => [
-        'class' => [
-          'entity-meta',
-        ]
-      ],
-      '#weight' => 99,
-    ];
-  }
- if (!isset($form['meta'])) {
-      $form['meta'] = [
-        '#type' => 'container',
-        '#group' => 'advanced',
-        '#weight' => -10,
-        '#title' => t('Status'),
-        '#attributes' => ['class' => ['entity-meta__header']],
-        '#tree' => TRUE,
-        '#access' => TRUE,
-      ];
-    }
+function ddbp_frontpage_form_config_pages_front_page_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $form['advanced'] ??= [
+    '#type' => 'container',
+    '#attributes' => ['class' => ['entity-meta']],
+    '#weight' => 99,
+  ];
+  $form['meta'] ??= [
+    '#type' => 'container',
+    '#group' => 'advanced',
+    '#weight' => -10,
+    '#title' => t('Status'),
+    '#attributes' => ['class' => ['entity-meta__header']],
+    '#tree' => TRUE,
+  ];
 
   // Add some authoring information.
   $changed = $form_state->getFormObject()->getEntity()->getChangedTime();
@@ -81,6 +66,4 @@ function ddbp_frontpage_form_config_pages_front_page_form_alter(&$form, FormStat
     '#type' => 'hidden',
     '#default_value' => $changed,
   ];
-
-  return $form;
 }

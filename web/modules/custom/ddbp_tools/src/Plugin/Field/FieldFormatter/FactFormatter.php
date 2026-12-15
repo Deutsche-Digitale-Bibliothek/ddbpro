@@ -33,7 +33,7 @@ class FactFormatter extends FormatterBase {
     $output = [];
 
     foreach ($items as $delta => $item) {
-      $build = [
+      $output[$delta] = [
         'label' => [
           '#markup' => $item->fact_label,
         ],
@@ -43,11 +43,8 @@ class FactFormatter extends FormatterBase {
           '#format' => 'basic_html',
         ],
       ];
-
-      $output[$delta] = $build;
     }
 
     return $output;
-
   }
 }

@@ -10,16 +10,12 @@ use Drupal\Core\Routing\RouteMatchInterface;
 /**
  * Implements hook_help().
  */
-function ddbp_migrations_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    // Main module help for the ddbp_migrations module.
-    case 'help.page.ddbp_migrations':
-      $output = '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('Imports glossary terms from the DDB XML feed and links them to related terms.') . '</p>';
-      return $output;
-
-    default:
+function ddbp_migrations_help($route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name !== 'help.page.ddbp_migrations') {
+    return NULL;
   }
+  return '<h3>' . t('About') . '</h3>'
+    . '<p>' . t('Imports glossary terms from the DDB XML feed and links them to related terms.') . '</p>';
 }
 
 /**

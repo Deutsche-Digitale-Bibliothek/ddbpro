@@ -13,16 +13,12 @@ use Drupal\Core\Url;
 /**
  * Implements hook_help().
  */
-function ddbp_tools_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    // Main module help for the ddbp_tools module.
-    case 'help.page.ddbp_tools':
-      $output = '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('A helper module for various tweaks and useful extensions.') . '</p>';
-      return $output;
-
-    default:
+function ddbp_tools_help($route_name, RouteMatchInterface $route_match): ?string {
+  if ($route_name !== 'help.page.ddbp_tools') {
+    return NULL;
   }
+  return '<h3>' . t('About') . '</h3>'
+    . '<p>' . t('A helper module for various tweaks and useful extensions.') . '</p>';
 }
 
 /**
@@ -128,10 +124,7 @@ function ddbp_tools_form_alter(&$form, FormStateInterface $form_state, $form_id)
  * Implements hook_theme_suggestions_HOOK_alter().
  */
 function ddbp_tools_theme_suggestions_user_alter(array &$suggestions, array $variables) {
-  // Define the view mode.
-  $mode = $variables['elements']['#view_mode'];
-  // Create a theme hook suggestion containing the view mode name.
-  $suggestions[] = 'user__' . $mode;
+  $suggestions[] = 'user__' . $variables['elements']['#view_mode'];
 }
 
 /**
@@ -173,26 +166,17 @@ function ddbp_tools_query_randomize_alter(AlterableInterface $query) {
 }
 
 /**
- * Preprocesses variables for the 'faq' view, generating custom cache keys based
- * on the titles of grouped rows.
- *
- * Implements template_preprocess_views_view().
+ * Keeps cached FAQ rows separate when they occur in different groups.
  */
-function ddbp_tools_preprocess_views_view(array &$variables) {
-  if ($variables['view']->id() == 'faq') {
-    // Iteriere durch die Hauptzeilen der Ansicht.
-    foreach ($variables['rows'] as $index1 => $main_row) {
-      // Verwende den Titel des Gruppenelements als Basis für den Cache-Key.
-      $cache_key = (string) $main_row['#title'];
+function ddbp_tools_preprocess_views_view(array &$variables): void {
+  if ($variables['view']->id() !== 'faq') {
+    return;
+  }
 
-      if (isset($main_row['#rows'])) {
-        // Iteriere durch die verschachtelten Zeilen.
-        foreach ($main_row['#rows'] as $index2 => $nested_row) {
-          // Füge den Cache-Key zum verschachtelten Element hinzu.
-          $variables['rows'][$index1]['#rows'][$index2]['#cache']['keys'][] = $cache_key;
-        }
-      }
+  foreach ($variables['rows'] as $group => $row) {
+    $cache_key = (string) $row['#title'];
+    foreach (array_keys($row['#rows'] ?? []) as $index) {
+      $variables['rows'][$group]['#rows'][$index]['#cache']['keys'][] = $cache_key;
     }
   }
 }
-
