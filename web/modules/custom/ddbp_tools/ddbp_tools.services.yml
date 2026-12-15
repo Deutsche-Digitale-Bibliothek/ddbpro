@@ -1,6 +1,6 @@
 services:
-  ddbp_tools.event_subscriber:
-    class: Drupal\ddbp_tools\EventSubscriber\RedirectAnonymous
+  ddbp_tools.overview_teaser_access:
+    class: Drupal\ddbp_tools\EventSubscriber\OverviewTeaserAccessSubscriber
     arguments:
       - '@current_route_match'
       - '@current_user'
@@ -13,19 +13,6 @@ services:
       - '@path.current'
     tags:
       - { name: twig.extension }
-  ddbp_tools.http_middleware:
-    class: Drupal\ddbp_tools\RedirectMiddleware
-    tags:
-      - { name: http_middleware }
-  ddbp_tools.redirect_anonymous:
-    class: Drupal\ddbp_tools\EventSubscriber\RedirectAnonymous
-    arguments:
-      - '@current_route_match'
-      - '@current_user'
-      - '@language_manager'
-      - '@ddbp_tools.http_middleware'
-    tags:
-      - { name: event_subscriber }
   ddbp_tools.calendar_link_twig_extension_override:
     class: Drupal\ddbp_tools\CalendarLinkTwigExtensionOverride
     decorates: calendar_link.twig_extension
