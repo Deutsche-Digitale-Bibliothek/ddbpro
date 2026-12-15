@@ -3,3 +3,6 @@ services:
     class: Drupal\ddbp_migrations\Controller\MigrationsController
     arguments:
       - '@plugin.manager.migration'
+      - '@keyvalue'
+      - '@datetime.time'
+      - '@lock'
