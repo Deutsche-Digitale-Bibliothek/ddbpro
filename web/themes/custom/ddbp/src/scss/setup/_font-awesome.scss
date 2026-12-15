@@ -1,0 +1,46 @@
+/*! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com/license/free
+ * Copyright 2024 Fonticons, Inc. Fonts: SIL OFL 1.1, Code: MIT License. */
+@use 'sass:map';
+$icons: () !default;
+
+@import '@fortawesome/fontawesome-free/scss/functions';
+@import '@fortawesome/fontawesome-free/scss/variables';
+@import '@fortawesome/fontawesome-free/scss/mixins';
+@import '@fortawesome/fontawesome-free/scss/core';
+
+@each $style, $family, $weight, $prefix in
+    (solid, 'DDBpro Icons', 900, fas),
+    (regular, 'DDBpro Icons', 400, far),
+    (brands, 'DDBpro Brands', 400, fab) {
+    @font-face {
+        font-family: $family;
+        font-style: normal;
+        font-weight: $weight;
+        font-display: block;
+        src: url('@fortawesome/fontawesome-free/webfonts/fa-#{$style}-#{$weight}.woff2') format('woff2');
+    }
+
+    :root {
+        --fa-font-#{$style}: normal #{$weight} 1em/1 '#{$family}';
+    }
+
+    .#{$prefix}, .fa-#{$style} {
+        font-family: $family;
+        font-weight: $weight;
+    }
+}
+
+.fa {
+    font-family: 'DDBpro Icons';
+}
+
+$ddbp-glyphs: map.merge($fa-icons, $fa-brand-icons);
+@each $name in $icons {
+    .fa-#{$name} {
+        --fa: "#{map.get($ddbp-glyphs, $name)}";
+    }
+}
+
+// Legacy names in editorial content and Drupal's extlink configuration.
+.fa-question-circle { @extend .fa-circle-question; }
+.fa-external-link { @extend .fa-arrow-up-right-from-square; }

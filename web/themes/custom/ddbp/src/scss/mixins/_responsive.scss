@@ -1,0 +1,47 @@
+@use 'sass:map';
+@use 'sass:math';
+@use '../setup/variables' as config;
+@use 'breakpoints' as screen;
+
+// Interpolate responsive sizes across the five steps, omitting repeats
+// after rounding. An attribute list can set width and height together.
+@mixin rsa($attributes, $min, $max) {
+    $previous: null;
+    @each $key in screen.$active {
+        $scale: map.get(config.$breakpoints, $key, scale);
+        $size: math.round($min + ($max - $min) * $scale);
+        @if $size != $previous {
+            @include screen.bp($key) {
+                @each $attribute in $attributes {
+                    #{$attribute}: $size;
+                }
+            }
+        }
+        $previous: $size;
+    }
+}
+
+@mixin spacing($attribute, $key, $sides: null, $type: positive) {
+    @if not map.has-key(config.$spacings, $key) {
+        @error 'Unknown spacing: #{$key}';
+    }
+
+    $value: var(--ddbp-space-#{$key});
+    @if $type == negative {
+        $value: calc(-1 * $value);
+    }
+
+    @include screen.from-first {
+        @if not $sides {
+            #{$attribute}: $value;
+        } @else {
+            @each $side in $sides {
+                @if $attribute == position {
+                    #{$side}: $value;
+                } @else {
+                    #{$attribute}-#{$side}: $value;
+                }
+            }
+        }
+    }
+}

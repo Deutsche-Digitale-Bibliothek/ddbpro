@@ -1,0 +1,28 @@
+@use 'sass:map';
+@use '../setup/variables' as config;
+@use 'breakpoints' as screen;
+
+@function font-weight($name) {
+    @if not map.has-key(config.$font-weights, $name) {
+        @error 'Unknown font weight: #{$name}';
+    }
+    @return map.get(config.$font-weights, $name);
+}
+
+@mixin text($type) {
+    $font: map.get(config.$fonts, $type);
+    @include screen.from-first {
+        font-size: var(--ddbp-size-#{$type});
+        line-height: var(--ddbp-line-#{$type});
+    }
+    font-family: map.get($font, family);
+    letter-spacing: map.get($font, letterspacing);
+}
+
+@mixin font-awesome($glyph, $pseudo, $family) {
+    &:#{$pseudo} {
+        font-family: $family, "sans-serif";
+        content: "#{$glyph}";
+        @content;
+    }
+}

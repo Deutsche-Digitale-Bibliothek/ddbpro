@@ -1,0 +1,1 @@
+Drupal.theme.ajaxProgressBar=a=>a.addClass("ajax-progress ajax-progress-bar");

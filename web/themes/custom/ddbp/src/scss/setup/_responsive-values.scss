@@ -1,0 +1,19 @@
+@use 'sass:map';
+@use 'variables' as config;
+@use '../mixins/breakpoints' as screen;
+
+// Each size is defined once per breakpoint and shared by all components.
+@each $key in screen.$keys {
+    @include screen.bp($key) {
+        :root {
+            @each $name, $values in config.$spacings {
+                --ddbp-space-#{$name}: #{screen.value-at($values, $key)};
+            }
+
+            @each $name, $font in config.$fonts {
+                --ddbp-size-#{$name}: #{screen.value-at(map.get($font, size), $key)};
+                --ddbp-line-#{$name}: #{screen.value-at(map.get($font, height), $key)};
+            }
+        }
+    }
+}

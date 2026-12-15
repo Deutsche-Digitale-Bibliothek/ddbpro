@@ -1,0 +1,51 @@
+@use 'sass:math';
+@use '../setup/variables' as config;
+@use 'breakpoints' as screen;
+
+// Define the placeholders once in the stylesheet that extends them.
+@mixin grid-placeholders {
+    %grid-row {
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: flex-start;
+        flex-grow: 1;
+    }
+
+    %container-default {
+        @each $key in screen.$keys {
+            @include screen.bp($key) {
+                width: screen.value-at(config.$widths, $key);
+            }
+        }
+    }
+}
+
+@mixin row() {
+    @extend %grid-row;
+    $previous: null;
+
+    @each $key in screen.$active {
+        $half: math.div(screen.value-at(config.$gutters, $key), 2);
+        @if $half != $previous {
+            @include screen.bp($key) {
+                margin-left: -$half;
+                margin-right: -$half;
+
+                & > div {
+                    padding-left: $half;
+                    padding-right: $half;
+                }
+            }
+        }
+        $previous: $half;
+    }
+}
+
+@mixin columns($count: 2) {
+    $width: math.div(100%, $count);
+    display: flex;
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: $width;
+    max-width: $width;
+}

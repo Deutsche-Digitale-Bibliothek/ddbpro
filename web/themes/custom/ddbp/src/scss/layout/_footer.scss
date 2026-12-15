@@ -1,3 +1,7 @@
+@use 'sass:map';
+@use '../setup/variables' as *;
+@use '../mixins' as *;
+
 .footer__top {
     @include spacing(padding, huge, top bottom);
     position: relative;
@@ -168,7 +172,7 @@
     background: $color-bg;
     
     .container {
-      @media only screen and (max-width: map_get(map_get($breakpoints, 'l'), 'size')) {
+      @media only screen and (max-width: map.get($breakpoints, 'l', 'size')) {
         width: fit-content;
       }
     }
@@ -245,7 +249,7 @@
   flex-basis: calc(200px * 1.30);
 }
 
-@media only screen and (max-width: map_get(map_get($breakpoints, 'm'), 'size')) {
+@media only screen and (max-width: map.get($breakpoints, 'm', 'size')) {
   .footer-logos {
     flex-wrap: wrap;
     padding: 5px 25px;

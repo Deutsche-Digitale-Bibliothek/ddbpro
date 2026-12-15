@@ -1,25 +1,13 @@
-// Project: DDBpro
-// Version: 0.0.0
-// Created: 2022-03-28
+@use 'sass:math';
 
-$enable-general: (
-    reset: true,
-    base: true,
-    responsive-image: true,
-);
-
-// Enable default Drupal tab styling
-$enable-drupal: (
-    user-tabs: true,
-);
-
-// Breakpoints
+// The scale is the fraction of the distance from the minimum to the
+// maximum size at each breakpoint. These steps preserve DDBpro's sizing.
 $breakpoints: (
-    xs: (dir: min, size: 0px),
-    s: (dir: min, size: 421px),
-    m: (dir: min, size: 701px),
-    l: (dir: min, size: 1181px),
-    xl: (dir: min, size: 1481px),
+    xs: (size: 0px, scale: 0),
+    s: (size: 421px, scale: math.div(3, 14)),
+    m: (size: 701px, scale: math.div(8, 14)),
+    l: (size: 1181px, scale: math.div(10, 14)),
+    xl: (size: 1481px, scale: 1),
 );
 
 // Colors
@@ -41,15 +29,9 @@ $color-success: #36a900;
 
 $color-focus: #00BFFF;
 
-// Gutters
-$gutters: (
-    default: 5.50vw 6.00vw 6.00vw 3.40vw 3.15vw,
-);
-
-// Container
-$widths: (
-    default: 83.30vw 81.00vw 76.00vw 74.00vw 72.60vw,
-);
+// Grid values follow the breakpoint order above.
+$gutters: 5.50vw 6.00vw 6.00vw 3.40vw 3.15vw;
+$widths: 83.30vw 81.00vw 76.00vw 74.00vw 72.60vw;
 
 // Spacings
 $spacings: (
@@ -67,7 +49,13 @@ $spacings: (
 // Fonts
 $font-family-main: 'Inter', sans-serif;
 $font-family-code: 'Courier Prime', monospace;
-$font-awesome-free: 'Font Awesome 6 Free';
+$font-awesome-free: 'DDBpro Icons';
+$font-weights: (
+    regular: 400,
+    medium: 500,
+    semi-bold: 600,
+    bold: 700,
+);
 
 $fonts: (
     h1: (
@@ -120,22 +108,14 @@ $fonts: (
     ),
 );
 
-// Border Radii
-$border-radii: (
-    default: 3.00px 3.00px 3.00px 3.00px 3.00px,
-);
+// Border radius and shadows are the same at every breakpoint.
+$border-radius: 3px;
 
-// Box Shadows
 $box-shadows: (
-    box-hover: (
-        size: 1.00px 1.00px 1.00px 1.00px 1.00px,
-        offsetY: 1.00px 1.00px 1.00px 1.00px 1.00px,
-        color: #000000,
-        opacity: 0.10,
-    ),
+    box-hover: 0 1px 1px $color-darken,
 );
 
-// Eaising
+// Easing
 $easing-default: cubic-bezier(0.33, 1, 0.68, 1);
 
 // Durations

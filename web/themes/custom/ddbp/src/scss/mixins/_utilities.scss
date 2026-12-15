@@ -1,0 +1,50 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:string';
+@use '../setup/variables' as config;
+@use 'breakpoints' as screen;
+
+@mixin border-radius() {
+    @include screen.bp(xs) {
+        border-radius: config.$border-radius;
+    }
+}
+
+@mixin shadow($key) {
+    @include screen.from-first {
+        box-shadow: map.get(config.$box-shadows, $key);
+    }
+}
+
+@mixin fit($position: absolute) {
+    position: $position;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+@mixin translate($axes, $spacing, $type: positive) {
+    $values: map.get(config.$spacings, $spacing);
+    $directions: ();
+
+    // Keep the single-axis declarations before the combined transform.
+    @each $axis in $axes {
+        $directions: list.append($directions, string.to-upper-case($axis));
+        @each $key in screen.$keys {
+            $offset: screen.value-at($values, $key);
+            @if $type == negative {
+                $offset: -$offset;
+            }
+
+            $transforms: ();
+            @each $direction in $directions {
+                $move: string.unquote('translate#{$direction}(#{$offset})');
+                $transforms: list.append($transforms, $move, space);
+            }
+            @include screen.bp($key) {
+                transform: $transforms;
+            }
+        }
+    }
+}

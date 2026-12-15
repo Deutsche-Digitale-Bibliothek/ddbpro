@@ -15,10 +15,14 @@ RUN set -eu; \
         echo -e "$APP_VERSION"; \
     } >> /tmp/ddbpro/version;
 
-FROM node:22-alpine AS nchain
-COPY --from=cchain /tmp/ddbpro/ /tmp/ddbpro
+FROM node:26-alpine AS nchain
 WORKDIR /tmp/ddbpro
-RUN yarn install --immutable && yarn build;
+COPY package.json yarn.lock .yarnrc.yml ./
+RUN npm install --global corepack@0.37.0 && corepack yarn install --immutable
+COPY webpack.config.js ./
+COPY scripts/font-awesome-loader.js ./scripts/
+COPY web/themes/custom/ddbp/src/ ./web/themes/custom/ddbp/src/
+RUN corepack yarn build
 
 FROM php:8.5-fpm-alpine
 LABEL org.opencontainers.image.authors="m.buechner@dnb.de"
@@ -98,7 +102,8 @@ COPY --chown=${RUN_USER}:${RUN_GROUP} ./config/supervisord/supervisord.conf /etc
 
 # Add application
 WORKDIR /var/www/html
-COPY --chown=${RUN_USER}:${RUN_GROUP} --from=nchain /tmp/ddbpro/ .
+COPY --chown=${RUN_USER}:${RUN_GROUP} --from=cchain /tmp/ddbpro/ .
+COPY --chown=${RUN_USER}:${RUN_GROUP} --from=nchain /tmp/ddbpro/web/themes/custom/ddbp/assets/ web/themes/custom/ddbp/assets/
 ENV PATH=${PATH}:/var/www/html/vendor/bin
 
 RUN \

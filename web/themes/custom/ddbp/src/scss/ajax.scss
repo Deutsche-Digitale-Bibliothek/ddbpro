@@ -1,0 +1,10 @@
+/* Spinner images and sizing from Stable 2.1.0 (GPL-2.0-or-later). */
+.ajax-progress-throbber .throbber {
+  padding: 1px 5px 2px;
+  background-image: url(../images/throbber-active.gif);
+}
+
+.ajax-progress-fullscreen {
+  z-index: 1000;
+  background-image: url(../images/loading-small.gif);
+}

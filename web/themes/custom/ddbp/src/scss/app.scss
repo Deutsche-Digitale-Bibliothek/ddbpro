@@ -1,18 +1,13 @@
-// fontawesome
-$fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
-@import '~@fortawesome/fontawesome-free/scss/fontawesome';
-@import '~@fortawesome/fontawesome-free/scss/solid'; // fas
-@import '~@fortawesome/fontawesome-free/scss/regular'; // far
-@import '~@fortawesome/fontawesome-free/scss/brands'; // fab
+@use 'sass:meta';
+@use 'setup/font-awesome' as * with ($icons: $ddbp-icons);
+@use 'setup/variables' as *;
+@use 'mixins' as *;
 
-// vars
-@import 'setup/variables';
-
-// trio FE assets
-@import '~trio-assets-css/src/scss/import';
-
-// setup
-@import 'setup/fonts';
+// Keep the shared grid selectors ahead of the reset and component styles.
+@include grid-placeholders;
+@include meta.load-css('setup/reset');
+@include meta.load-css('setup/responsive-values');
+@include meta.load-css('setup/fonts');
 @import 'setup/base-styles';
 
 // mixins
@@ -93,6 +88,7 @@ $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 // navigation
 @import 'navigation/breadcrumbs';
 @import 'navigation/footer-menu';
+@import 'navigation/local-tasks';
 @import 'navigation/main-menu';
 @import 'navigation/meta-menu';
 @import 'navigation/pagination';

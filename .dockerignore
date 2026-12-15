@@ -4,5 +4,7 @@
 .idea
 .ipynb_checkpoints
 node_modules
+.yarn
+web/themes/custom/ddbp/assets
 vendor
 sites/default/files

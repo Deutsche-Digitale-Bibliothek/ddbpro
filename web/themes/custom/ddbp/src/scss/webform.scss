@@ -1,0 +1,10 @@
+/* Keep the date picker above the dialog. */
+.ui-datepicker {
+  z-index: 1261 !important;
+}
+
+/* Preserve the spacing while an AJAX form slides into view. */
+.webform-ajax-form-wrapper[data-effect="slide"] .form-actions {
+  margin-bottom: 0;
+  padding-bottom: 1em;
+}

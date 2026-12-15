@@ -1,0 +1,6 @@
+# The Drupal scaffold enables text diffs for several compressed formats.
+assets/**/*.gz binary
+assets/**/*.woff binary
+assets/**/*.woff2 binary
+assets/**/*.ttf binary
+*.gif binary

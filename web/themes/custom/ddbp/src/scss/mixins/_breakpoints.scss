@@ -1,0 +1,36 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../setup/variables' as config;
+
+$keys: map.keys(config.$breakpoints);
+$active: $keys;
+
+@function value-at($values, $key) {
+    @return list.nth($values, list.index($keys, $key));
+}
+
+@mixin bp($key) {
+    @if not map.has-key(config.$breakpoints, $key) {
+        @error 'Unknown breakpoint: #{$key}';
+    }
+
+    @media only screen and (min-width: map.get(config.$breakpoints, $key, size)) {
+        @content;
+    }
+}
+
+// Scope the list of active breakpoints to the block, including nested calls.
+@mixin target-bps($keys) {
+    $previous: $active;
+    $active: $keys !global;
+    @content;
+    $active: $previous !global;
+}
+
+// Spacing and typography use custom properties that change at each larger
+// breakpoint. Include the declaration once, starting at the first target.
+@mixin from-first {
+    @include bp(list.nth($active, 1)) {
+        @content;
+    }
+}
