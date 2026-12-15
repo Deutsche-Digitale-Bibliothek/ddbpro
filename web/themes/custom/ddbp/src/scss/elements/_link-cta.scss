@@ -6,6 +6,10 @@
     color: $color-main;
 }
 
+.link-cta[target='_blank'] {
+    @include fac-icon-blanklink;
+}
+
 .link-cta--content-boxes,
 .link-cta--process {
     font-weight: font-weight(semi-bold);
@@ -15,10 +19,6 @@
         &:hover {
             box-shadow: 0 0 0 $color-main inset;
         }
-    }
-
-    i {
-        @include spacing(margin, tiny, left);
     }
 }
 
@@ -32,10 +32,5 @@
             color: $color-main-dark;
             box-shadow: 0 -1px 0 $color-main inset;
         }
-    }
-
-    i {
-        @include rsa(margin-left, 4px, 7px);
-        display: inline-block;
     }
 }

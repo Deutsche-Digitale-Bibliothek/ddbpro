@@ -11,6 +11,7 @@ import './js/elements/departments';
 import './js/elements/fade-scroll';
 import './js/elements/faq-sidebar';
 import './js/elements/footer-copyright';
+import './js/elements/link-wrap';
 import './js/elements/navigation';
 import './js/elements/search';
 import './js/elements/stable-link';

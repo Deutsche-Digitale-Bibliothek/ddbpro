@@ -90,6 +90,7 @@
     a:not([class]) {
         position: relative;
         display: inline;
+        overflow-wrap: anywhere;
         color: $color-main;
         line-height: 1.5;
         transition: color $duration-fast $easing-default;
@@ -103,13 +104,8 @@
         }
     }
 
-    a[target='_blank'] {
-        margin-right: 3px;
-
-        @include fac-icon-blanklink('arrow-up-right-solid-main', false, "In neuem Fenster öffnen") {
-            @include rsa(height width, 8px, 10px);
-            @include rsa(margin-left, 4px, 7px);
-        }
+    a[target='_blank']:not(.button, .link-cta, .document-teaser__download-link) {
+        @include fac-icon-blanklink;
     }
 
     // inline code block

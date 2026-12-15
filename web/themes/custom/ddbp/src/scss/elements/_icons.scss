@@ -9,10 +9,7 @@
         }
     }
 
-    .button &,
-    .link-cta--content-boxes &,
-    .link-cta--node-table &,
-    .link-cta--process & {
+    .button & {
         &:after {
             @include rsa(height width, 7px, 10px);
         }

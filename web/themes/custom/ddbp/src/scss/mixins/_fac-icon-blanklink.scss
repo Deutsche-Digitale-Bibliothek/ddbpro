@@ -1,20 +1,13 @@
-@mixin fac-icon-blanklink($icon, $center: true, $alt: "") {
-    @if $center {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+@mixin fac-icon-blanklink($icon: 'arrow-up-right-solid-main') {
+    display: inline;
+    overflow-wrap: anywhere;
 
-    &:after {
-        /* fallback content */
-        content: url('../images/icons/#{$icon}.svg');
-        /* content with alternative text */
-        content: url('../images/icons/#{$icon}.svg') / $alt;
-        alt: $alt;
-        display: inline-block;
-        height: inherit;
-        width: inherit;
+    // End padding and background stay on the last fragment of a wrapped link.
+    padding-inline-end: 0.95em;
+    background: url('../images/icons/#{$icon}.svg') right center / 0.56em 0.56em no-repeat;
 
-        @content;
+    // An extra box after the text could wrap to a line of its own.
+    &::before {
+        content: '' / 'Öffnet in einem neuen Fenster. ';
     }
 }
