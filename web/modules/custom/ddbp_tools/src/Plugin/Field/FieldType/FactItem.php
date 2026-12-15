@@ -13,7 +13,7 @@ use Drupal\Core\TypedData\DataDefinition;
  * @FieldType(
  *   id = "fact_item",
  *   label = @Translation("Fact"),
- *   category = @Translation("General"),
+ *   category = "general",
  *   default_widget = "fact_item_default",
  *   default_formatter = "fact_item_default"
  * )

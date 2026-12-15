@@ -6,7 +6,6 @@
  */
 
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\ddbp_migrations\Controller\MigrationsController;
 
 /**
  * Implements hook_help().
@@ -16,7 +15,7 @@ function ddbp_migrations_help($route_name, RouteMatchInterface $route_match) {
     // Main module help for the ddbp_migrations module.
     case 'help.page.ddbp_migrations':
       $output = '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('Migrates data from different sources into D9.') . '</p>';
+      $output .= '<p>' . t('Imports glossary terms from the DDB XML feed and links them to related terms.') . '</p>';
       return $output;
 
     default:

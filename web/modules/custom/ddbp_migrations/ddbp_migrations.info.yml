@@ -1,6 +1,6 @@
 type: module
 name: DDBP Migrations
-description: 'Contains migrations with custom source & process plugins.'
+description: 'Imports glossary terms from the DDB XML feed.'
 package: Examples
 core_version_requirement: ^9 || ^10 || ^11
 dependencies:

@@ -1,3 +1,6 @@
 ddbp-js:
   js:
     js/gin-custom.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery

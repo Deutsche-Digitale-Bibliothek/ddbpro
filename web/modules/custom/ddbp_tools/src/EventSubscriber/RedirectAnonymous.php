@@ -46,7 +46,7 @@ class RedirectAnonymous implements EventSubscriberInterface {
    */
   public function doRedirect(ResponseEvent $event) {
     // Exit if there is an exception.
-    if ($event->getRequest()->get('exception') != NULL) {
+    if ($event->getRequest()->attributes->get('exception') !== NULL) {
       return;
     }
 
