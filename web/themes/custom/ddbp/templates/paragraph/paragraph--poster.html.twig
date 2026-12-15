@@ -35,9 +35,9 @@
         {{ content.field_headline[0]['#context'].value|default('') }}
       </h2>
       <div class="poster__text">
-        <p class="h4">
-          {{ content.field_description|render|striptags('<br><strong>')|trim }}
-        </p>
+        <div class="h4">
+          {{ content.field_description[0] }}
+        </div>
       </div>
       {% if mainCta or secondaryCta %}
         <div class="poster__links links-siblings">

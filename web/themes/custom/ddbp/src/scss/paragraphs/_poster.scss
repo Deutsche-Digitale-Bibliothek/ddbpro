@@ -47,6 +47,7 @@
     @include spacing(margin, small, bottom);
 }
 
+.poster__text .h4,
 .poster__text p {
     color: inherit;
     font-weight: font-weight(regular);

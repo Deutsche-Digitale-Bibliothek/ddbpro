@@ -1,5 +1,5 @@
 {% set email = user.mail.value %}
-{% set phone = content.field_phone[0]['#context'].value|default('') %}
+{% set phone = content.field_phone[0]['#context'].value|default('')|trim %}
 {% set academicDegree = content.field_academic_degree[0]['#context'].value|default('') %}
 {% set firstname = content.field_firstname[0]['#context'].value|default('') %}
 {% set lastname = content.field_lastname[0]['#context'].value|default('') %}
@@ -81,12 +81,14 @@
               <div class="user__info-address">
                 {{ content.field_address }}
               </div>
-              <div class="user__info-phone">
-                {{ 'Tel.:' | t }}
-                <a href="tel:{{ phone|replace({' ': ''}) }}" class="user__phone" target="_blank">
-                  {{ phone }}
-                </a>
-              </div>
+              {% if phone %}
+                <div class="user__info-phone">
+                  {{ 'Tel.:' | t }}
+                  <a href="tel:{{ phone|replace({' ': ''}) }}" class="user__phone">
+                    {{ phone }}
+                  </a>
+                </div>
+              {% endif %}
             </div>
 
             <div class="user__links links-siblings">

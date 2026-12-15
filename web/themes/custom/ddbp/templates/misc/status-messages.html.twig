@@ -6,9 +6,10 @@
         'messages--' ~ type,
       ] %}
 
+      {% set group_attributes = attributes|without('role', 'aria-label') %}
       <div role="contentinfo"
         aria-label="{{ status_headings[type] }}"
-        {{ attributes.addClass(classes)|without('role', 'aria-label') }}>
+        {{ group_attributes.addClass(classes) }}>
 
         <div class="status-messages__icon">
           {% if type == 'error' %}

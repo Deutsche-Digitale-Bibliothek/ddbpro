@@ -1,11 +1,5 @@
-@use '../mixins/typography' as type;
-
 *, *:before, *:after {
     box-sizing: border-box;
-}
-
-strong {
-    font-weight: type.font-weight(bold);
 }
 
 html, body, div, span, applet, object, iframe,

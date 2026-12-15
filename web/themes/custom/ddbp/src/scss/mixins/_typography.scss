@@ -21,7 +21,7 @@
 
 @mixin font-awesome($glyph, $pseudo, $family) {
     &:#{$pseudo} {
-        font-family: $family, "sans-serif";
+        font-family: $family, sans-serif;
         content: "#{$glyph}";
         @content;
     }

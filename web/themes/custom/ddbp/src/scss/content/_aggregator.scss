@@ -52,6 +52,7 @@
 
 .aggregator__text-teaser {
     @include spacing(margin, very-large, bottom);
+    font-weight: font-weight(regular);
     color: $color-grey;
 }
 

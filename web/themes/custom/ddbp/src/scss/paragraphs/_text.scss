@@ -30,7 +30,7 @@
         @include text(p1);
         counter-reset: step-counter;
 
-        li {
+        > li {
             @include spacing(margin, tiny, bottom);
             @include spacing(margin, very-small, left);
             position: relative;
@@ -46,7 +46,7 @@
     }
 
     ol {
-        li {
+        > li {
             @include spacing(margin, very-small, left);
             @include rsa(padding-left, 13px, 16px); // number (1-9) size
             counter-increment: step-counter;
@@ -62,7 +62,7 @@
     }
 
     ul {
-        li {
+        > li {
             @include rsa(padding-left, 13px, 15px); // icon width
             position: relative;
 

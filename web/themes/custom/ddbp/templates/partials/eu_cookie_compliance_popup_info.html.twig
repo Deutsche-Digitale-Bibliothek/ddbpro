@@ -57,12 +57,14 @@
     </div>
 
     <div id="popup-buttons" class="eu-cookies__links eu-cookie-compliance-buttons{% if cookie_categories %} eu-cookie-compliance-has-categories{% endif %}">
-      {% if disagree_button %}
-        <button class="button button--primary decline-button" tabindex="0">
+      {# Keep the module's action classes, but use the theme's button styling. #}
+      {% set module_styles = ['eu-cookie-compliance-default-button', 'eu-cookie-compliance-secondary-button'] %}
+      {% if secondary_button_label %}
+        <button type="button" class="button button--primary {{ secondary_button_class|split(' ')|filter(class => class not in module_styles)|join(' ') }}">
           <span>{{ secondary_button_label }}</span>
         </button>
       {% endif %}
-      <button class="button button--primary agree-button" tabindex="0">
+      <button type="button" class="button button--primary {{ primary_button_class|split(' ')|filter(class => class not in module_styles)|join(' ') }}">
         <span>{{ agree_button }}</span>
       </button>
     </div>
