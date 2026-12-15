@@ -2,7 +2,7 @@ name: DDBP Theme
 description: DDBpro custom theme
 type: theme
 core_version_requirement: ^8.8 || ^9 || ^10 || ^11
-base theme: classy
+base theme: false
 
 regions:
   header: 'Header'
@@ -21,5 +21,11 @@ libraries:
 libraries-override:
   system/base: false
   core/normalize: false
-  classy/base: false
-  classy/messages: false
+
+libraries-extend:
+  core/drupal.ajax:
+    - ddbp/ajax
+  core/drupal.progress:
+    - ddbp/progress
+  webform/webform.form:
+    - ddbp/webform

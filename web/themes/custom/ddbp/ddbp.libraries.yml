@@ -9,3 +9,22 @@ global-scripts:
     - core/drupal
     - core/drupal.announce
     - core/jquery
+
+ajax:
+  css:
+    component:
+      assets/css/ajax.css: {}
+  js:
+    assets/js/ajax.js: {}
+  dependencies:
+    - core/drupal
+
+progress:
+  css:
+    component:
+      assets/css/progress.css: { weight: -10 }
+
+webform:
+  css:
+    theme:
+      assets/css/webform.css: {}

@@ -1,0 +1,4 @@
+{{ include('@claro/navigation/menu-local-task.html.twig', {
+  level: element['#level']|default('secondary'),
+  link: link|add_class('tabs__link', 'js-tabs-link', is_active ? 'is-active'),
+}) }}

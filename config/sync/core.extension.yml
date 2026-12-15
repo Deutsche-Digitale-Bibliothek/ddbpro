@@ -108,6 +108,7 @@ module:
   system: 0
   taxonomy: 0
   text: 0
+  text_with_summary: 0
   token: 0
   token_or: 0
   token_or_webform: 0
@@ -131,8 +132,6 @@ module:
   eu_cookie_compliance: 1001
 theme:
   claro: 0
-  stable: 0
-  classy: 0
   ddbp: 0
   gin: 0
 profile: standard

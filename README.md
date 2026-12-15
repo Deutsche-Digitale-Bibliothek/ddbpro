@@ -130,3 +130,13 @@ in [`src/icons.json`](web/themes/custom/ddbp/src/icons.json) ergänzen und
 den Build neu starten. Die Liste enthält auch Pseudoelemente und Symbole
 aus redaktionellen Inhalten, etwa die Creative-Commons-Lizenzen. Aus der
 Liste entstehen sowohl die CSS-Klassen als auch die verkleinerten WOFF2-Schriften.
+
+## Umstellung auf das eigenständige DDBP-Theme
+
+1. Im ersten Deployment bleiben die Dateien von Classy und Stable verfügbar.
+   Der reguläre Konfigurationsimport deinstalliert beide Themes über
+   `config/sync/core.extension.yml`. Im Container setzt das
+   `CONFIG_IMPORT_ON_STARTUP=yes` oder einen manuellen Import voraus.
+2. Sobald beide Themes auf allen Zielsystemen aus der aktiven Konfiguration
+   verschwunden sind, kann `composer remove drupal/classy` im nächsten
+   Release auch die Dateien entfernen. Composer entfernt Stable dabei mit.
