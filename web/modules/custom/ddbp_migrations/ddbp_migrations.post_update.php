@@ -1,11 +1,11 @@
 <?php
 
-use Drupal\Component\Utility\Html;
-
 /**
  * @file
  * Post update hooks for the ddbp_migrations module.
  */
+
+use Drupal\Component\Utility\Html;
 
 /**
  * Ensures imported glossary body fields are rendered as HTML.
@@ -81,15 +81,15 @@ function ddbp_migrations_post_update_glossary_body_decode_html(&$sandbox = NULL)
 
     $body = $node->get('body')->first();
     $body_value = $body->value;
-
-    // Only process nodes whose body contains entity-encoded HTML tags.
-    if (strpos($body_value, '&lt;') === FALSE) {
+    if ($body_value === NULL) {
+      // The summary can be populated even when the body has no value.
       continue;
     }
 
-    // Decode HTML entities so that &lt;a href=&quot;...&quot;&gt; becomes
-    // a real <a href="..."> element that the browser renders as a link.
-    $decoded_value = Html::decodeEntities($body_value);
+    $decoded_value = _ddbp_migrations_decode_glossary_html($body_value);
+    if ($decoded_value === $body_value) {
+      continue;
+    }
 
     $node->set('body', [
       'value' => $decoded_value,
@@ -101,4 +101,19 @@ function ddbp_migrations_post_update_glossary_body_decode_html(&$sandbox = NULL)
   }
 
   return sprintf('Decoded entity-encoded HTML in body field for %d glossary terms.', $updated);
+}
+
+/**
+ * Restores encoded glossary markup without decoding examples in existing HTML.
+ */
+function _ddbp_migrations_decode_glossary_html(string $value): string {
+  if (!str_contains($value, '&lt;') || strip_tags($value) !== $value) {
+    return $value;
+  }
+
+  // A comparison or a single escaped tag is not an encoded glossary entry.
+  $decoded = Html::decodeEntities($value);
+  return preg_match('~<(a|p|ul|ol|li|strong|em|b|i)\b[^>]*>.*?</\1\s*>~is', $decoded)
+    ? $decoded
+    : $value;
 }

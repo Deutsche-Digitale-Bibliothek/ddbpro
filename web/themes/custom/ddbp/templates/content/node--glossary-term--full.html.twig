@@ -27,9 +27,8 @@
         </div>
         <div class="row-grid__content">
           <div class="glossary__items node-table__items">
-            {% set glossaryBody = node.body.value %}
+            {% set glossaryBody = content.body|render %}
             {% set glossaryAlternatives = content.field_alternatives|render %}
-            {% set glossaryUri = content.field_uri[0]['#context'].value|default('') %}
             {% set lastModified = content.field_last_modified[0]['#context'].value|default('') %}
 
             {# definition #}
@@ -39,7 +38,7 @@
               </div>
               <div class="node-table__item-value">
                 <div class="text-formatted">
-                  <p>{{ glossaryBody|raw }}</p>
+                  {{ glossaryBody }}
                 </div>
               </div>
             {% endif %}
@@ -55,19 +54,18 @@
             {% endif %}
 
             {# additional information #}
-            {% if glossaryUri %}
-              {% set link = {
-                modifier: 'node-table',
-                url: glossaryUri,
-                target: true,
-              } %}
+            {% if glossary_url %}
               <div class="node-table__item-label">
                 {{ 'Weitere Informationen:' | t }}
               </div>
               <div class="node-table__item-value">
-                <span>{{ 'Uniform Resource Identifier:' | t }}</span>
-                {# text link #}
-                {% include '@ddbp/partials/link.html.twig' with link %}
+                {% include '@ddbp/partials/link.html.twig' with {
+                  link: {
+                    modifier: 'node-table',
+                    url: glossary_url,
+                    target: true,
+                  }
+                } only %}
               </div>
             {% endif %}
 

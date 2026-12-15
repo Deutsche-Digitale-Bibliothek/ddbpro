@@ -1,3 +1,21 @@
+// Imported definitions can start with inline text or a complete paragraph.
+.glossary,
+.glossary-teaser {
+    .field--name-body {
+        @include text(p1);
+        color: $color-grey;
+
+        // Keep the spacing of definitions that already contain paragraphs.
+        > p:first-child {
+            @include spacing(margin, small, top);
+        }
+
+        > p:last-child {
+            @include spacing(margin, small, bottom);
+        }
+    }
+}
+
 .glossary {
     h1 {
         @include spacing(margin, huge, bottom);

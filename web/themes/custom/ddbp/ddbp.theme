@@ -5,7 +5,9 @@
  * Theme hooks for DDBpro.
  */
 
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Render\Element;
+use Drupal\Core\Url;
 
 /**
  * Implements hook_preprocess_menu_local_tasks().
@@ -14,5 +16,15 @@ function ddbp_preprocess_menu_local_tasks(array &$variables): void {
   // Only the active primary tab gets Claro's mobile menu toggle.
   foreach (Element::children($variables['primary']) as $key) {
     $variables['primary'][$key]['#level'] = 'primary';
+  }
+}
+
+/**
+ * Prepares the glossary's plain text identifier for the shared link template.
+ */
+function ddbp_preprocess_node__glossary_term__full(array &$variables): void {
+  $uri = trim($variables['content']['field_uri'][0]['#context']['value'] ?? '');
+  if (UrlHelper::isValid($uri, TRUE) && in_array(parse_url($uri, PHP_URL_SCHEME), ['http', 'https'], TRUE)) {
+    $variables['glossary_url'] = Url::fromUri($uri);
   }
 }
