@@ -26,11 +26,6 @@
   bg: 'light',
 } %}
 
-{% set linkClasses = [
-  'document__link-link',
-  hasLink ? 'document__link-link--external' : 'document__link-link--download',
-] %}
-
 <article{{ attributes.addClass(classes) }}>
   <div class="container">
     {# Breadcrumbs block #}

@@ -10,11 +10,6 @@
   <head>
     <head-placeholder token="{{ placeholder_token }}">
     <title>{{ head_title|safe_join(' | ') }}</title>
-    {# Can not preload these fonts bc font versioning is currently enabled. #}
-    {#
-    <link rel="preload" href="/{{ directory }}/assets/fonts/inter-v11-latin-regular.woff2" as="font" crossorigin>
-    <link rel="preload" href="/{{ directory }}/assets/fonts/inter-v11-latin-700.woff2" as="font" crossorigin>
-    #}
     <css-placeholder token="{{ placeholder_token }}">
     <js-placeholder token="{{ placeholder_token }}">
     <link rel="apple-touch-icon" sizes="57x57" href="/{{ directory }}/src/images/favicon/apple-icon-57x57.png">
