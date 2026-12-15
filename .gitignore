@@ -61,3 +61,4 @@ yarn-error.log*
 # NodeJS
 /node_modules/
 /.yarn/
+/package-lock.json

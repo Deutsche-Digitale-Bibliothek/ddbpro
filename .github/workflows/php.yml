@@ -18,7 +18,6 @@ jobs:
       run: composer validate
 
     - name: Cache Composer packages
-      id: composer-cache
       uses: actions/cache@v5
       with:
         path: vendor
@@ -28,9 +27,3 @@ jobs:
 
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress --ignore-platform-req=ext-redis
-
-    # Add a test script to composer.json, for instance: "test": "vendor/bin/phpunit"
-    # Docs: https://getcomposer.org/doc/articles/scripts.md
-
-    # - name: Run test suite
-    #   run: composer run-script test

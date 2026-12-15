@@ -1,10 +1,15 @@
 .git
 .env
+.env.local
+.env.*.local
 .github
 .idea
 .ipynb_checkpoints
 node_modules
+package-lock.json
 .yarn
 web/themes/custom/ddbp/assets
 vendor
-sites/default/files
+web/sites/*/files
+/*.sql
+/*.zip

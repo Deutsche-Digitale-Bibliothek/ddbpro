@@ -61,8 +61,13 @@ selbstsigniertem Zertifikat unter `https://localhost:4430` erreichbar.
 
 ## Lokale Entwicklung
 
-Corepack verwendet die in `package.json` festgelegte Yarn-Version. Falls
-Corepack noch fehlt, einmalig für die verwendete Node-Version einrichten.
+`package.json` definiert die Build-Befehle, die benötigten Pakete und die
+Yarn-Version. `yarn.lock` hält die aufgelösten Versionen einschließlich der
+indirekten Abhängigkeiten fest. Beide Dateien gehören ins Repository.
+Lokal und im Docker-Build installiert Yarn die Projektpakete. Dafür ist
+keine `package-lock.json` von npm erforderlich.
+
+Falls Corepack noch fehlt, einmalig für die verwendete Node-Version einrichten.
 
 ```shell
 npm install --global corepack@0.37.0
@@ -76,6 +81,11 @@ composer install
 yarn install --immutable
 yarn build-dev
 ```
+
+Für Änderungen an den Build-Abhängigkeiten `yarn add --dev <paket>` oder
+`yarn remove <paket>` verwenden und `package.json` und `yarn.lock` gemeinsam
+einchecken. `yarn install --immutable` prüft, dass die Installation ohne
+Änderungen an `yarn.lock` möglich ist.
 
 Der Webserver benötigt `web/` als Document Root. Nach Code- oder
 Konfigurationsänderungen im Projektverzeichnis ausführen
