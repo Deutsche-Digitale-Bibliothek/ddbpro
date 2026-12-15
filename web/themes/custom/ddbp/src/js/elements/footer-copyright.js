@@ -7,111 +7,53 @@ const copyHeader = copy && copy.querySelector('.copyright__header');
 const copyContent = copy && copy.querySelector('.copyright__content');
 
 const copyOpenClass = 'copyright--open';
-const anchors = [];
-let open = false;
-let images = {};
-
-const addToCopy = () => {
-  if (copySection) {
-    allImages.forEach((image) => {
-      const imgUrl = image
-        .querySelector('.responsive-image__copyright-image')
-        .style
-        .backgroundImage;
-      images[imgUrl] = image;
-    });
-
-    if (allImages.length) {
-      appendToHtml(images);
-
-      // display section if there are any items
-      copyFooter.style.display = 'block';
-    }
-  }
-  anchors.forEach((a) => a.setAttribute('tabindex', -1));
+// Copyright markup can be inside an image link. Create its links only here.
+const createLink = (span, href) => {
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.append(...span.childNodes);
+  return link;
 };
 
-const appendToHtml = (images) => {
-  Object.values(images).forEach((image) => {
-    const href = image.dataset.link;
-    let titleSpan = image.querySelector('.responsive-image__copyright-text-title');
+const appendToFooter = (image) => {
+  const title = image.querySelector('.responsive-image__copyright-text-title');
+  if (image.dataset.link && title) {
+    const link = createLink(title, image.dataset.link);
+    link.className = 'responsive-image__copyright-link';
+    title.replaceWith(link);
+  }
 
-    // wrap in link if exists
-    if (href && titleSpan) {
-      
-      // Neuen Link erstellen
-      let link = document.createElement('a');
-      link.href = href;
-      link.target = '_blank';
-      link.className = 'responsive-image__copyright-link';
-      link.innerHTML = titleSpan.innerHTML;
-      
-      // Das ursprüngliche span durch den Link ersetzen
-      titleSpan.parentNode.replaceChild(link, titleSpan);
-    }
-    
-    let textSpan = image.querySelector('.responsive-image__copyright-text');
-
-    if (textSpan) {
-      // Alle <span>-Elemente mit data-link innerhalb von titleSpan suchen
-      let spans = textSpan.querySelectorAll('span[data-link]');
-  
-      spans.forEach(span => {
-          let link = span.getAttribute("data-link");
-          let content = span.innerHTML;
-  
-          // Neues <a>-Element erstellen
-          let anchor = document.createElement("a");
-          anchor.href = link;
-          anchor.target = "_blank";
-          anchor.innerHTML = content;
-  
-          // Den Inhalt des <span> ersetzen
-          span.innerHTML = "";
-          span.appendChild(anchor);
-      });
-    }
-
-    image.classList.add('copyright__item');
-    copySection.appendChild(image);
-    const anchor = image.querySelector('a');
-    
-    if (anchor) {
-      anchors.push(anchor);
+  image.querySelectorAll('.responsive-image__copyright-text span[data-link]').forEach((span) => {
+    if (span.dataset.link) {
+      span.appendChild(createLink(span, span.dataset.link));
     }
   });
+
+  image.classList.add('copyright__item');
+  copySection.appendChild(image);
 };
 
-const toggleDisplay = () => {
-  copyHeader.addEventListener('click', () => {
-    if (open) {
-      copy.classList.remove(copyOpenClass);
-      copyHeader.setAttribute('aria-expanded', false);
-      copyContent.setAttribute('aria-hidden', true);
-
-      anchors.forEach((a) => a.setAttribute('tabindex', -1));
-
-      copyContent.style.maxHeight = `0px`;
-      open = false;
-    } else {
-      copy.classList.add(copyOpenClass);
-      copyHeader.setAttribute('aria-expanded', true);
-      copyContent.setAttribute('aria-hidden', false);
-
-      anchors.forEach((a) => a.setAttribute('tabindex', 0));
-
-      copyContent.style.maxHeight = `${copyContent.scrollHeight}px`;
-      open = true;
-    }
+if (copyHeader && copyContent && copySection && allImages.length) {
+  const images = new Map();
+  allImages.forEach((image) => {
+    const url = image.querySelector('.responsive-image__copyright-image')?.style.backgroundImage;
+    images.set(url || image, image);
   });
-};
+  images.forEach(appendToFooter);
+  copyFooter.style.display = 'block';
 
-(() => {
-  if (allImages.length) {
-    addToCopy();
-  }
+  const anchors = copySection.querySelectorAll('a');
+  const setOpen = (open) => {
+    copy.classList.toggle(copyOpenClass, open);
+    copyHeader.setAttribute('aria-expanded', open);
+    copyContent.setAttribute('aria-hidden', !open);
+    copyContent.inert = !open;
+    anchors.forEach((a) => open ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1'));
+    copyContent.style.maxHeight = open ? copyContent.scrollHeight + 'px' : '0px';
+  };
 
-  if (copy) {
-    toggleDisplay();
-  }
-})();
+  setOpen(false);
+  copyHeader.addEventListener('click', () => setOpen(!copy.classList.contains(copyOpenClass)));
+}

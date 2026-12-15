@@ -6,7 +6,7 @@
         aria-controls="copyright-items">
         {{ 'Informationen über die auf dieser Seite verwendeten Bilder' | t }}
       </button>
-      <div id="copyright-items" class="copyright__content" aria-hidden="true">
+      <div id="copyright-items" class="copyright__content" aria-hidden="true" inert>
         <div class="copyright__items"></div>
       </div>
     </div>
@@ -17,7 +17,7 @@
   <div class="container">
     <div class="row">
       <div class="footer__menu">
-        {{ drupal_menu('footer') }}
+        {{ content }}
       </div>
       <div class="footer__info">
         <!--
