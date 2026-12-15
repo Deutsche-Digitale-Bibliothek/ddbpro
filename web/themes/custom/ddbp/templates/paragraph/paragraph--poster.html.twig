@@ -24,7 +24,7 @@
     {% if imageField and imageField.images %}
       {% set responsiveImage = {
         images: imageField.images,
-        lazy: true,
+        eager: true,
       } %}
       {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
     {% endif %}

@@ -10,8 +10,8 @@
   <a href="{{ url }}" data-id="{{ node.id }}">
     <div class="department-teaser-mini__icon">
       {% if iconField and iconField.images %}
-        {% set responsiveImage = { images: iconField.images } %}
-        {% include '@ddbp/partials/responsive-image-empty-alt.html.twig' with responsiveImage %}
+        {% set responsiveImage = { decorative: true, images: iconField.images } %}
+        {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
       {% endif %}
     </div>
     <div class="department-teaser-mini__title h3">
@@ -23,7 +23,7 @@
 <div class="department-teaser-mini__image" data-id="{{ node.id }}">
   {% set imageField = content.field_image[0]|default(null) %}
   {% if imageField and imageField.images %}
-    {% set responsiveImage = { images: imageField.images } %}
-    {% include '@ddbp/partials/responsive-image-empty-alt.html.twig' with responsiveImage %}
+    {% set responsiveImage = { decorative: true, images: imageField.images } %}
+    {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
   {% endif %}
 </div>

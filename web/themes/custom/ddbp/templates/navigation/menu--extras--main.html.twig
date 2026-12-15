@@ -25,8 +25,8 @@
           {% if not item.below %}
             <a href="{{ item.url }}" class="menu-item__link">
               {% if item.content.field_icon['#items']|default([])|length %}
-                {% set responsiveImage = { images: item.content.field_icon[0].images } %}
-                {% include '@ddbp/partials/responsive-image-empty-alt.html.twig' with responsiveImage %}
+                {% set responsiveImage = { decorative: true, images: item.content.field_icon[0].images } %}
+                {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
               {% endif %}
               <span>{{ item.title }}</span>
             </a>
@@ -36,8 +36,8 @@
                     aria-expanded="false"
                     aria-controls="subMenu-{{ key }}">
               {% if item.content.field_icon['#items']|default([])|length %}
-                {% set responsiveImage = { images: item.content.field_icon[0].images } %}
-                {% include '@ddbp/partials/responsive-image-empty-alt.html.twig' with responsiveImage %}
+                {% set responsiveImage = { decorative: true, images: item.content.field_icon[0].images } %}
+                {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
               {% endif %}
               <span>{{ item.title }}</span>
             </button>

@@ -1,80 +1,57 @@
-{% if responsiveImage.description %}<figure>{% endif %}
-  <picture class="responsive-image">
-    {% for img in responsiveImage.images %}
-      {% if img.media %}
-        <source media="{{ img.media }}"
-                srcset="{{ img.src }}">
+{# The formatter places the fallback image after its breakpoint sources. #}
+{% set image = responsiveImage.images|last %}
+{% if image.src %}
+  {% if responsiveImage.description %}<figure>{% endif %}
+  <picture class="responsive-image"{% if responsiveImage.decorative %} aria-hidden="true"{% endif %}>
+    {% for source in responsiveImage.images %}
+      {% if source.media %}
+        <source media="{{ source.media }}" srcset="{{ source.src }}">
       {% endif %}
     {% endfor %}
-    {% for defaultImage in responsiveImage.images %}
-      {% if defaultImage.media is not defined %}
-        {% if defaultImage|length > 1 %}
-          {% if responsiveImage.parallax is defined %}
-            <img src="{{ defaultImage.src }}"
-              alt="{{ defaultImage.alt }}"
-              {% if lazy is not defined %}loading="lazy"{% endif %}
-              class="responsive-image__img js-parallax"
-              data-auto="ttb"
-              data-mode="image">
-          {% else %}
-            <img
-              src="{{ defaultImage.src }}"
-              {% if alt is not defined %}
-                alt="{{ defaultImage.alt|render|striptags|trim }}"
-              {% endif %}
-              {% if lazy is not defined %}loading="lazy"{% endif %}
-              class="responsive-image__img">
-          {% endif %}
-        {% endif %}
-      {% endif %}
-    {% endfor %}
+    <img src="{{ image.src }}"
+      alt="{{ responsiveImage.decorative ? '' : image.alt|render|striptags|trim }}"
+      {% if not responsiveImage.eager %}loading="lazy"{% endif %}
+      class="responsive-image__img">
   </picture>
-  {# description #}
   {% if responsiveImage.description %}
-    {% for img in responsiveImage.images %}
-      {% if img.description %}
-        <figcaption class="responsive-image__desc">
-          <div class="text-formatted">
-            {{- img.description -}}
-          </div>
-        </figcaption>
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-{% if responsiveImage.description %}</figure>{% endif %}
-
-{# copyright info for footer #}
-{% for defaultImage in responsiveImage.images %}
-  {% if defaultImage.media is not defined %}
-    {% if defaultImage|length > 1 and defaultImage.copyright %}
-      {% set copyright = defaultImage.copyright %}
-      {# link must be added with JS otherwise the markup breakes if the image is inside the <a> #}
-      <div class="responsive-image__copyright"
-        {% if copyright.link %}data-link="{{ copyright.link }}"{% endif %}>
-        <div class="responsive-image__copyright-image"
-          style="background-image: url('{{ copyright.image }}')">
+    {% if image.description %}
+      <figcaption class="responsive-image__desc">
+        <div class="text-formatted">
+          {{- image.description -}}
         </div>
-        {% set elements = [] %}
-        {% if defaultImage.author['#markup'] is not empty %}
-          {% set elements = elements|merge([defaultImage.author]) %}
-        {% endif %}
-        {% if copyright.text is not empty %}
-          {% set elements = elements|merge([copyright.text]) %}
-        {% endif %}
-        <div class="responsive-image__copyright-text">
-          <span class="responsive-image__copyright-text-title">{{- copyright.title -}}</span>
-          {%- if elements|length > 0 -%}:{%- endif -%}
-          {%- for element in elements -%}
-            <span>{{- element -}}</span>
-            {%- if not loop.last -%}|{%- endif -%}
-          {%- endfor -%}
-          {%- if copyright.license is not empty and copyright.license_link is not empty -%}
-            |<span data-link="{{-copyright.license_link -}}">{{- copyright.license -}}</span>
-          {%- elseif copyright.license is not empty -%}
-            |<span>{{- copyright.license -}}</span>
-          {%- endif -%}
-        </div>
-      </div>
+      </figcaption>
     {% endif %}
+    </figure>
   {% endif %}
-{% endfor %}
+
+  {% if image.copyright %}
+    {% set copyright = image.copyright %}
+    {# Create the links in the footer to avoid nesting anchors around images. #}
+    <div class="responsive-image__copyright"
+      {% if copyright.link %}data-link="{{ copyright.link }}"{% endif %}>
+      <div class="responsive-image__copyright-image"
+        style="background-image: url('{{ copyright.image }}')">
+      </div>
+      {% set elements = [] %}
+      {% if image.author['#markup'] is not empty %}
+        {% set elements = elements|merge([image.author]) %}
+      {% endif %}
+      {% if copyright.text is not empty %}
+        {% set elements = elements|merge([copyright.text]) %}
+      {% endif %}
+      <div class="responsive-image__copyright-text">
+        <span class="responsive-image__copyright-text-title">{{- copyright.title -}}</span>
+        {%- if elements|length > 0 -%}:{%- endif -%}
+        {%- for element in elements -%}
+          <span>{{- element -}}</span>
+          {%- if not loop.last -%}|{%- endif -%}
+        {%- endfor -%}
+        {%- if copyright.license is not empty and copyright.license_link is not empty -%}
+          |<span data-link="{{-copyright.license_link -}}">{{- copyright.license -}}</span>
+        {%- elseif copyright.license is not empty -%}
+          |<span>{{- copyright.license -}}</span>
+        {%- endif -%}
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

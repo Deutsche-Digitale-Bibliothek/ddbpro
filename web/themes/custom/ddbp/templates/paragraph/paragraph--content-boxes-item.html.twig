@@ -13,7 +13,7 @@
 
 {% set responsiveImage = {
   images: (content.field_image[0]|default(null) and content.field_image[0].images) ? content.field_image[0].images : [],
-  lazy: true,
+  eager: true,
 } %}
 
 {% block paragraphContent %}

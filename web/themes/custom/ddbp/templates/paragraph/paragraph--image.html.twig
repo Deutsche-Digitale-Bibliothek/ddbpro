@@ -8,68 +8,18 @@
 
 {% set imageItems = content.field_image[0]|default(null) %}
 {% set images = imageItems ? imageItems.images : [] %}
-{% set imageDefault = images|last %}
-{% set imageAlt = imageDefault.alt['#markup'] %}
-{% set imageDescription = imageDefault.description %}
-{% set imageUri = imageDefault.uri['#markup'] %}
-{% set imageCopyright = imageDefault.copyright %}
 
 {% block paragraph %}
   <div{{ attributes.addClass(classes, nestedParagraphClasses) }}>
     <div class="paragraph-inner">
-
-      {# set custom image bc of the width and different image style #}
-      {% if display == 'klein' and imageUri %}
-        <figure>
-          <picture class="responsive-image">
-            <img src="{{ imageUri|image_style('content_image_small_xl') }}" class="responsive-image__img" alt="{{ imageAlt }}">
-          </picture>
-          {# description #}
-          {% if imageDescription %}
-            <figcaption class="responsive-image__desc">
-              <div class="text-formatted">
-                {{- imageDescription -}}
-              </div>
-            </figcaption>
-          {% endif %}
-        </figure>
-        {# copyright #}
-        {% if imageCopyright %}
-          <div class="responsive-image__copyright"
-            {% if imageCopyright.link %}data-link="{{ imageCopyright.link }}"{% endif %}>
-            <div class="responsive-image__copyright-image"
-              style="background-image: url('{{ imageCopyright.image }}')">
-            </div>
-            {% set elements = [] %}
-            {% if imageDefault.author['#markup'] is not empty %}
-              {% set elements = elements|merge([imageDefault.author]) %}
-            {% endif %}
-            {% if imageCopyright.text is not empty %}
-              {% set elements = elements|merge([imageCopyright.text]) %}
-            {% endif %}
-            <div class="responsive-image__copyright-text">
-              <span class="responsive-image__copyright-text-title">{{- imageDefault.title -}}</span>
-              {%- if elements|length > 0 -%}:{%- endif -%}
-              {%- for element in elements -%}
-                <span>{{- element -}}</span>
-                {%- if not loop.last -%}|{%- endif -%}
-              {%- endfor -%}
-              {%- if imageCopyright.license is not empty and imageCopyright.license_link is not empty -%}
-                |<span data-link="{{-imageCopyright.license_link -}}">{{- imageCopyright.license -}}</span>
-              {%- elseif imageCopyright.license is not empty -%}
-                |<span>{{- imageCopyright.license -}}</span>
-              {%- endif -%}
-            </div>
-          </div>
+      {% if images %}
+        {% set image = images|last %}
+        {% if display == 'klein' and image.uri['#markup'] %}
+          {% set images = [image|merge({src: image.uri['#markup']|image_style('content_image_small_xl')})] %}
         {% endif %}
-      
-      {% elseif images %}
-        {% set responsiveImage = {
-          images: images,
-          description: true,
-          lazy: true,
-        } %}
-        {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
+        {% include '@ddbp/partials/responsive-image.html.twig' with {
+          responsiveImage: { images: images, description: true, eager: true }
+        } only %}
       {% endif %}
     </div>
   </div>
