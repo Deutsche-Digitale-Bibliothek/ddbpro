@@ -68,6 +68,7 @@ class TwigExtension extends AbstractExtension {
    * @return string
    */
   public function calendarLinkMultiple($data) {
+    $berlin = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin'));
     $ical = 'BEGIN:VCALENDAR' . chr(10) .
       'VERSION:2.0' . chr(10) .
       'PRODID:-//Date iCal//NONSGML kigkonsult.se iCalcreator 2.20.4//' . chr(10) .
@@ -86,8 +87,8 @@ class TwigExtension extends AbstractExtension {
       $ical .= chr(10) . 'BEGIN:VEVENT' . chr(10);
       $ical .= 'UID:' . $uid . $key . chr(10);
       $ical .= 'SUMMARY:' . $value['title'] . chr(10);
-      $ical .= 'DTSTART;TZID=Europe/Berlin:' . date('Ymd\THis', $value['start_date']) . chr(10);
-      $ical .= 'DTEND;TZID=Europe/Berlin:' . date('Ymd\THis', $value['end_date']) . chr(10);
+      $ical .= 'DTSTART;TZID=Europe/Berlin:' . $berlin->setTimestamp($value['start_date'])->format('Ymd\THis') . chr(10);
+      $ical .= 'DTEND;TZID=Europe/Berlin:' . $berlin->setTimestamp($value['end_date'])->format('Ymd\THis') . chr(10);
       $ical .= 'DESCRIPTION:' . addcslashes($value['description'], "\n") . chr(10);
       $ical .= 'LOCATION:' . addcslashes($value['location'], "\n") . chr(10);
       $ical .= 'END:VEVENT' . chr(10);
