@@ -6,7 +6,7 @@
     }
     background: $color-main;
     overflow: hidden;
-    
+
     &:has(a.announcement__link:focus-visible) {
         @include focus-ring;
     }
@@ -21,12 +21,12 @@
     grid-auto-flow: column;
     grid-template-columns: 1fr auto;
     width: 100%;
-    
+
     &:focus-visible {
         outline: none;
         box-shadow: none;
     }
-    
+
     @include bp(l) {
         &:hover {
             .announcement__more {
@@ -37,43 +37,13 @@
 }
 
 .announcement__text-wrapper {
-    --g-width: 25px;
-
     position: relative;
     overflow-x: hidden;
-
-    // gradient
-    &:before,
-    &:after {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        display: none;
-        width: var(--g-width);
-        background: linear-gradient(
-            90deg,
-            rgba($color-main, 1) 0%,
-            rgba($color-main, 0) 100%
-        );
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    &:before {
-        left: 0;
-    }
-
-    &:after {
-        right: 0;
-        transform: rotate(180deg);
-    }
 
     > div {
         @include spacing(padding, tiny, right left);
         display: flex;
         min-width: 100%;
-        /* white-space: nowrap; */
         white-space: normal;
         @include hyphens;
         word-break: break-word;
@@ -97,10 +67,6 @@
         color: $color-lighten-heavy;
         font-weight: font-weight(medium);
     }
-
-    & + & {
-        display: none;
-    }
 }
 
 .announcement__more {
@@ -115,38 +81,5 @@
         position: relative;
         color: $color-white;
         font-weight: font-weight(bold);
-    }
-}
-
-// animation
-.announcement--run {
-    @include bp(l) {
-        &:hover {
-            .announcement__text {
-                animation-play-state: paused;
-            }
-        }
-    }
-
-    .announcement__text-wrapper {
-        &:before,
-        &:after {
-            display: block;
-        }
-    }
-
-    .announcement__text {
-        flex-shrink: 0;
-        animation: marquee 12s linear infinite;
-
-        & + .announcement__text {
-            display: flex;
-        }
-    }
-}
-
-@keyframes marquee {
-    to {
-        transform: translateX(-100%);
     }
 }

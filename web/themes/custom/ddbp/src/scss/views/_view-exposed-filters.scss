@@ -153,7 +153,6 @@
 .filters-accordion {
     max-height: 0;
     overflow: hidden;
-    // transition: max-height $duration-medium $easing-default;
 
     .form-item {
         @include spacing(margin, tiny, top right);

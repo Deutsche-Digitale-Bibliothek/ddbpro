@@ -7,7 +7,6 @@
 {% set announcementLink = {
   url: announcementLinkField ? announcementLinkField['#url'] : '',
   attributes: announcementLinkField ? announcementLinkField['#url'].getOptions()['attributes'] : {},
-  target: announcementLinkField ? announcementLinkField['#options']['attributes']['target'] == '_blank' : false,
 } %}
 {% set announcementText = {
   title: content.field_announcement_title[0]['#context'].value|default(''),
@@ -27,12 +26,6 @@
             {% if announcementText.title or announcementText.description %}
               <div class="announcement__text-wrapper">
                 <div>
-                  <div class="announcement__text">
-                    <p>
-                      <span>{{ announcementText.title }}</span>
-                      {{ announcementText.description }}
-                    </p>
-                  </div>
                   <div class="announcement__text">
                     <p>
                       <span>{{ announcementText.title }}</span>
