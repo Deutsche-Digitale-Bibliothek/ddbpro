@@ -10,7 +10,6 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\file\FileInterface;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\taxonomy\TermInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of a media formatter, which outputs multiple
@@ -25,50 +24,28 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * )
  */
 class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
+  // The formatter settings and the picture sources use the same breakpoints.
+  private const IMAGE_STYLES = [
+    'image_style_0px' => '0px - 420px',
+    'image_style_421px' => '421px - 700px',
+    'image_style_701px' => '701px - 1180px',
+    'image_style_1181px' => '1181px - 1480px',
+    'image_style_1481px' => '≥ 1481px',
+  ];
+
   /**
    * {@inheritdoc}
-   *
-   * Currently, we need to have this formatter available only for all
-   * entity reference fields of type image (media bundle: image)
    */
   public static function isApplicable(FieldDefinitionInterface $field_definition): bool {
-    $fieldSettings = $field_definition->getSettings();
-
-    if (isset($fieldSettings['handler_settings']['target_bundles']['image']) &&
-      $field_definition->getFieldStorageDefinition()->getSetting('target_type') === 'media') {
-      return TRUE;
-    }
-    else {
-      return FALSE;
-    }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    return new static(
-      $plugin_id,
-      $plugin_definition,
-      $configuration['field_definition'],
-      $configuration['settings'],
-      $configuration['label'],
-      $configuration['view_mode'],
-      $configuration['third_party_settings']
-    );
+    return $field_definition->getFieldStorageDefinition()->getSetting('target_type') === 'media'
+      && isset($field_definition->getSettings()['handler_settings']['target_bundles']['image']);
   }
 
   /**
    * {@inheritdoc}
    */
   public static function defaultSettings(): array {
-    return array(
-        'image_style_0px' => 'default',
-        'image_style_421px' => 'default',
-        'image_style_701px' => 'default',
-        'image_style_1181px' => 'default',
-        'image_style_1481px' => 'default',
-      ) + parent::defaultSettings();
+    return array_fill_keys(array_keys(self::IMAGE_STYLES), 'default') + parent::defaultSettings();
   }
 
   /**
@@ -76,30 +53,13 @@ class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
    */
   public function settingsSummary(): array {
     $summary = [];
-    $image_styles = $this->getImageStyles();
-
-    $image_style_0px = $this->getSetting('image_style_0px');
-    $image_style_421px = $this->getSetting('image_style_421px');
-    $image_style_701px = $this->getSetting('image_style_701px');
-    $image_style_1181px = $this->getSetting('image_style_1181px');
-    $image_style_1481px = $this->getSetting('image_style_1481px');
-
-    $summary[] = $this->t('Image style for 0px - 420px: @style', [
-      '@style' => $image_styles[$image_style_0px],
-    ]);
-    $summary[] = $this->t('Image style for 421px - 700px: @style', [
-      '@style' => $image_styles[$image_style_421px],
-    ]);
-    $summary[] = $this->t('Image style for 701px - 1180px: @style', [
-      '@style' => $image_styles[$image_style_701px],
-    ]);
-    $summary[] = $this->t('Image style for 1181px - 1480px: @style', [
-      '@style' => $image_styles[$image_style_1181px],
-    ]);
-    $summary[] = $this->t('Image style for > 1481px: @style', [
-      '@style' => $image_styles[$image_style_1481px],
-    ]);
-
+    $styles = $this->getImageStyles();
+    foreach (self::IMAGE_STYLES as $key => $width) {
+      $summary[] = $this->t('Image style for @width: @style', [
+        '@width' => $width,
+        '@style' => $styles[$this->getSetting($key)] ?? $styles['default'],
+      ]);
+    }
     return $summary;
   }
 
@@ -107,46 +67,17 @@ class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
    * {@inheritdoc}
    */
   public function settingsForm(array $form, FormStateInterface $form_state): array {
-    $elements['image_style_0px'] = array(
-      '#type' => 'select',
-      '#options' => $this->getImageStyles(),
-      '#title' => $this->t('Image Style (width: 0px - 420px)'),
-      '#default_value' => $this->getSetting('image_style_0px'),
-      '#required' => TRUE,
-    );
-
-    $elements['image_style_421px'] = array(
-      '#type' => 'select',
-      '#options' => $this->getImageStyles(),
-      '#title' => $this->t('Image Style (width: 421px - 700px)'),
-      '#default_value' => $this->getSetting('image_style_421px'),
-      '#required' => TRUE,
-    );
-
-    $elements['image_style_701px'] = array(
-      '#type' => 'select',
-      '#options' => $this->getImageStyles(),
-      '#title' => $this->t('Image Style (width: 701px - 1180px)'),
-      '#default_value' => $this->getSetting('image_style_701px'),
-      '#required' => TRUE,
-    );
-
-    $elements['image_style_1181px'] = array(
-      '#type' => 'select',
-      '#options' => $this->getImageStyles(),
-      '#title' => $this->t('Image Style (width: 1181px - 1480px)'),
-      '#default_value' => $this->getSetting('image_style_1181px'),
-      '#required' => TRUE,
-    );
-
-    $elements['image_style_1481px'] = array(
-      '#type' => 'select',
-      '#options' => $this->getImageStyles(),
-      '#title' => $this->t('Image Style (width: >1481px)'),
-      '#default_value' => $this->getSetting('image_style_1481px'),
-      '#required' => TRUE,
-    );
-
+    $elements = [];
+    $styles = $this->getImageStyles();
+    foreach (self::IMAGE_STYLES as $key => $width) {
+      $elements[$key] = [
+        '#type' => 'select',
+        '#options' => $styles,
+        '#title' => $this->t('Image Style (width: @width)', ['@width' => $width]),
+        '#default_value' => $this->getSetting($key),
+        '#required' => TRUE,
+      ];
+    }
     return $elements;
   }
 
@@ -159,7 +90,7 @@ class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
     $generator = \Drupal::service('file_url_generator');
     $cache = new CacheableMetadata();
     $cache->addCacheContexts(['url.site']);
-    foreach (array_keys(self::defaultSettings()) as $key) {
+    foreach (array_keys(self::IMAGE_STYLES) as $key) {
       $name = $this->getSetting($key);
       $style = $name && $name !== 'default' ? ImageStyle::load($name) : NULL;
       $styles[substr($key, strlen('image_style_'))] = $style;
@@ -247,12 +178,11 @@ class ImageUrlFieldFormatter extends EntityReferenceFormatterBase {
   }
 
   /**
-   * Function for collecting all image styles that are available for use and
-   * putting them in an array.
+   * Lists the original image and the available image styles.
    */
   public function getImageStyles(): array {
     $styles = ImageStyle::loadMultiple();
-    $result = ['default' => 'Default'];
+    $result = ['default' => $this->t('Default')];
 
     foreach ($styles as $style) {
       $result[$style->id()] = $style->label();
