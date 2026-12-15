@@ -5,20 +5,26 @@ let accordions = document.querySelectorAll('.filters-accordion');
 let lastModifiedCheckbox = null;
 let lastUsedInputType = null; // 0 = keyboard, 1 = mouse
 
+// A Views request may replace just one of several filter groups.
+const initializedButtons = new WeakSet();
+const buttonFor = accordion => [...accordionButtons]
+  .find(button => button.getAttribute('aria-controls') === accordion.id);
+
+document.addEventListener('keydown', () => {
+  lastUsedInputType = 0;
+});
+document.addEventListener('mousedown', () => {
+  lastUsedInputType = 1;
+});
+
 const initFilterAccordions = () => {
-  // Add event listeners for tracking user input.
-  document.addEventListener('keypress', (_) => {
-    lastUsedInputType = 0;
-  });
-  document.addEventListener('mousedown', (_) => {
-    lastUsedInputType = 1;
-  });
   // Add event listeners to accordion buttons.
   accordionButtons.forEach((button) => {
     const elSelector = button.getAttribute('aria-controls');
-    const el = document.querySelector(`#${elSelector}`);
+    const el = document.getElementById(elSelector);
 
-    if (el) {
+    if (el && !initializedButtons.has(button)) {
+      initializedButtons.add(button);
       // Expand/collapse event listener.
       button.addEventListener('click', (e) => {
         e.preventDefault();
@@ -29,8 +35,8 @@ const initFilterAccordions = () => {
         } else {
           // Close any open accordions before expanding the active one.
           accordions.forEach((item) => {
-            const btn = document.querySelector(`[aria-controls=${item.id}]`);
-            close(btn, item);
+            const btn = buttonFor(item);
+            if (btn) close(btn, item);
           });
           open(button, el, e);
         }
@@ -43,7 +49,7 @@ const initFilterAccordions = () => {
       const checkboxes = el.querySelectorAll('input[type=checkbox]');
       checkboxes.forEach((item) => {
         item.addEventListener('change', ({ target }) => {
-          lastModifiedCheckbox = target.id;
+          lastModifiedCheckbox = target.id.split('--')[0];
         });
       });
 
@@ -127,15 +133,13 @@ const handleFilterCount = (btn, el) => {
       initFilterAccordions();
 
       // Get last modified checkbox element.
-      const checkbox = lastModifiedCheckbox ? document.querySelector(`*[id^=${lastModifiedCheckbox.split('--')[0]}]`) : null;
+      const checkbox = lastModifiedCheckbox && [...document.querySelectorAll('.filters-accordion input[type=checkbox]')]
+        .find(item => item.id.split('--')[0] === lastModifiedCheckbox);
       if (checkbox) {
-        // Find the accordion with the parent accordion.
         const accordion = checkbox.closest('.filters-accordion');
-        // Then find its header.
-        const btn = document.querySelector(`*[aria-controls^=${accordion.id.split('--')[0]}]`);
-
-        // Open accordion containing last modified checkbox.
-        open(btn, accordion, accordionButtons);
+        const btn = buttonFor(accordion);
+        if (!btn) return;
+        open(btn, accordion, event);
 
         const checkboxes = [...accordion.querySelectorAll('input[type=checkbox]')];
         // Grey out checkboxes only if any of them are checked.

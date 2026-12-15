@@ -40,7 +40,7 @@
       {# Might also be related to AJAX bugs in core (see child issues referenced in #2996297). #}
       {% if form['#action'] == '/suche' %}
         {% if form.search_result_category['#value']|length %}
-          <a href="/suche?keywords={{ form.keywords['#value']|split(' ')|join('+') }}" class="button button--primary button--reset">
+          <a href="/suche?keywords={{ form.keywords['#value']|default('')|url_encode }}" class="button button--primary button--reset">
             <span>{{ 'Alle Filter zurücksetzen'|t }}</span>
           </a>
         {% endif %}

@@ -1,80 +1,46 @@
 {% if items %}
   <div class="container">
-    <nav class="pager">
-    <!-- <nav class="pager" role="navigation" aria-labelledby="{{ heading_id }}"> -->
-      <!-- <h2 id="{{ heading_id }}" class="visually-hidden">{{ 'Pagination' | t }}</h2> -->
+    <nav class="pager" aria-label="{{ 'Pagination'|t }}">
       <ul class="pager__items-wrapper js-pager__items">
-        {# Previous item #}
         <li class="pager__item pager__item--back">
-          <a title="{{ 'Go to previous page' | t }}"
-            {{ items.previous.attributes|without('href', 'title', 'rel') }}
-            class="pager__item-link {{ items.previous is not defined ? 'pager__item-link--disabled' }}"
-            {% if items.previous is not defined %}
-              aria-disabled="true"
-              tabindex="-1"
-              role="link"
-            {% else %}
-              href="{{ items.previous.href ? items.previous.href : '#' }}"
-              rel="prev"
-            {% endif %}>
-            <span class="visually-hidden">{{ 'Previous page' | t }}</span>
-          </a>
+          {% if items.previous %}
+            <a href="{{ items.previous.href }}" rel="prev" title="{{ 'Go to previous page'|t }}"
+              {{- items.previous.attributes.addClass('pager__item-link')|without('href', 'title', 'rel') }}>
+              <span class="visually-hidden">{{ 'Previous page'|t }}</span>
+            </a>
+          {% else %}
+            <span class="pager__item-link pager__item-link--disabled" aria-hidden="true"></span>
+          {% endif %}
         </li>
-        {# Add an ellipsis if there are further previous pages. #}
-        {# {% if ellipses.previous %}
-          <li class="pager__item pager__item--ellipsis" role="presentation">&hellip;</li>
-        {% endif %} #}
-        {# Now generate the actual pager piece. #}
         <li class="pager__item">
           <ul class="pager__items">
             {% for key, item in items.pages %}
               <li class="pager__item{{ current == key ? ' pager__item--active' : '' }}">
                 {% if current == key %}
-                  {% set title = 'Current page' | t %}
+                  <span class="pager__item-link" aria-current="page">
+                    <span class="visually-hidden">{{ 'Current page'|t }}</span>
+                    <span><strong>{{ key }}</strong></span>
+                  </span>
                 {% else %}
-                  {% set title = 'Go to page @key' | t({'@key': key}) %}
+                  <a href="{{ item.href }}" title="{{ 'Go to page @key'|t({'@key': key}) }}"
+                    {{- item.attributes.addClass('pager__item-link')|without('href', 'title') }}>
+                    <span class="visually-hidden">{{ 'Page'|t }}</span>
+                    <span>{{ key }}</span>
+                  </a>
                 {% endif %}
-                <a title="{{ title }}"{{ item.attributes|without('href', 'title') }}
-                  class="pager__item-link"
-                  {% if current == key %}
-                    aria-disabled="true"
-                    tabindex="-1"
-                    role="link"
-                  {% else %}
-                    href="{{ item.href ? item.href : '#' }}"
-                  {% endif %}>
-                  <span class="visually-hidden">
-                    {{ current == key ? 'Current page' | t : 'Page' | t }}
-                  </span>
-                  <span>
-                    {% if current == key %}<strong>{% endif %}
-                      {{- key -}}
-                    {% if current == key %}</strong>{% endif %}
-                  </span>
-                </a>
               </li>
             {% endfor %}
           </ul>
         </li>
-        {# Add an ellipsis if there are further next pages. #}
-        {# {% if ellipses.next %}
-          <li class="pager__item pager__item--ellipsis" role="presentation">&hellip;</li>
-        {% endif %} #}
-        {# Next item #}
         <li class="pager__item pager__item--forward">
-          <a title="{{ 'Go to next page' | t }}"
-            {{ items.next.attributes|without('href', 'title', 'rel') }}
-            class="pager__item-link {{ items.next is not defined ? 'pager__item-link--disabled' }}"
-            {% if items.next is not defined %}
-              aria-disabled="true"
-              tabindex="-1"
-              role="link"
-            {% else %}
-              href="{{ items.next.href ? items.next.href : '#' }}"
-              rel="next"
-            {% endif %}>
-            <span class="visually-hidden">{{ 'Next page' | t }}</span>
-          </a>
+          {% if items.next %}
+            <a href="{{ items.next.href }}" rel="next" title="{{ 'Go to next page'|t }}"
+              {{- items.next.attributes.addClass('pager__item-link')|without('href', 'title', 'rel') }}>
+              <span class="visually-hidden">{{ 'Next page'|t }}</span>
+            </a>
+          {% else %}
+            <span class="pager__item-link pager__item-link--disabled" aria-hidden="true"></span>
+          {% endif %}
         </li>
       </ul>
     </nav>

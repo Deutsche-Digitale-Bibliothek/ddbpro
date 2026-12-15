@@ -2,14 +2,14 @@ const fadeScroll = () => {
   const filters = document.querySelector('.view-ddb-glossary__filters');
   const container = document.querySelector('.view-ddb-glossary__filters-container');
 
-  if (!filters) return;
+  if (!filters || !container) return;
 
   filters.addEventListener('scroll', () => {
-    if (filters.scrollLeft === 0) {
+    if (filters.scrollLeft < 1) {
       container.classList.add('scroll--start');
       container.classList.remove('scroll--end');
     } else {
-      if (filters.offsetWidth + filters.scrollLeft === filters.scrollWidth) {
+      if (filters.scrollWidth - filters.clientWidth - filters.scrollLeft <= 1) {
         container.classList.add('scroll--end');
         container.classList.remove('scroll--start');
       } else {

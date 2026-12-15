@@ -59,9 +59,8 @@ const searchInit = () => {
   sidebarSearchInput?.setAttribute('tabindex', -1);
 
   searchTrigger.forEach((trigger) => {
-    trigger.addEventListener('click', ({ target }) => {
-      open ? searchClose() : searchOpen(target);
-
+    trigger.addEventListener('click', () => {
+      open ? searchClose() : searchOpen(trigger);
     });
   });
 
@@ -82,6 +81,7 @@ const searchClear = () => {
     // reset the form if clicked on reset
     reset.addEventListener('click', () => {
       input.value = '';
+      reset.style.display = 'none';
       input.focus();
     });
   });
@@ -111,12 +111,12 @@ searchForm &&
 searchForm &&
   window.addEventListener('click', ({ target }) => {
     const isMenuItem = target.closest('.main-menu');
-    const isToggle = target.classList.contains('search-toggle');
+    const isToggle = target.closest('.search-toggle');
 
     const mobileSearchContainer = $(searchForm[0]).parent().parent()[0];
     const searchContainer = $(searchForm[1]).parent()[0];
 
-    if (open && !isToggle && !mobileSearchContainer.contains(target) && !searchContainer.contains(target)) {
+    if (open && !isToggle && !mobileSearchContainer?.contains(target) && !searchContainer?.contains(target)) {
       const keepMenuOpen = target.classList.contains('menu-item__link');
       searchClose(isMenuItem, keepMenuOpen);
     }

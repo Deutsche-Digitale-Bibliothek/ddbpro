@@ -36,33 +36,33 @@ const show = () => {
 
   viewHeaderSelectLink.setAttribute('tabindex', 0);
   open = true;
-
-  viewHeaderLinkWrapper.addEventListener('focusout', function close(e)  {
-    if (e.relatedTarget !== viewHeaderSelectLink) {
-      hide();
-      viewHeaderLinkWrapper.removeEventListener('focusout', close);
-    }
-  });
 };
 
-if (viewHeaderLink) {
+if (viewHeaderLinkWrapper && viewHeaderButton && viewHeaderSelectLink && viewHeaderTitle) {
+  viewHeaderLinkWrapper.addEventListener('focusout', (event) => {
+    if (open && !viewHeaderLinkWrapper.contains(event.relatedTarget)) {
+      hide();
+    }
+  });
+
   viewHeaderSelectLink.setAttribute('tabindex', -1);
 
-  var newSpan = document.createElement('span');
+  const newSpan = document.createElement('span');
   newSpan.classList.add('visually-hidden');
   newSpan.textContent = viewHeaderButton.textContent;
   viewHeaderTitle.appendChild(newSpan);
 
-  viewHeaderLink.addEventListener('click', toggleDisplay);
+  viewHeaderButton.addEventListener('click', toggleDisplay);
 
-  window.addEventListener('keyup', ({ key }) => {
+  window.addEventListener('keydown', ({ key }) => {
     if (open && (key === 'Escape' || key === 'Esc')) {
       hide();
+      viewHeaderButton.focus();
     }
   });
 
   document.addEventListener('click', ({ target }) => {
-    if (!viewHeaderLink.contains(target)) {
+    if (open && !viewHeaderLinkWrapper.contains(target)) {
       hide();
     }
   });
