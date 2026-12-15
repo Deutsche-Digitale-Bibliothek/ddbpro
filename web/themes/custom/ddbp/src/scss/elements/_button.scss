@@ -45,9 +45,7 @@
         transform: scale(0.95);
     }
 
-    &:focus {
-        outline: none;
-    }
+    @include button-focus;
 
     &[disabled] {
         opacity: 0.6;

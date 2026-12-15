@@ -17,23 +17,30 @@ const addUrl = () => {
   stableLinkContent.parentNode.dataset.value = location;
 };
 
+let copyAttempt = 0;
+
+const resetCopyStatus = () => {
+  copyAttempt++;
+  copyBtn.classList.remove(copiedClass);
+  copyBtn.querySelector('span').removeAttribute('role');
+};
+
 const copyOnClick = () => {
-  copyBtn.addEventListener('click', () => {
+  copyBtn.addEventListener('click', async () => {
+    resetCopyStatus();
+    const attempt = copyAttempt;
     stableLinkContent.select();
-    stableLinkContent.setSelectionRange(0, 99999);
-    // navigator clipboard api needs a secure context (https)
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(stableLinkContent.value);
+    if (!navigator.clipboard?.writeText) return;
 
-      copyBtn.classList.add(copiedClass);
-      copyBtn.querySelector('span').setAttribute('role', 'status');
-
-      // setTimeout(() => {
-      // copyBtn.classList.remove(copiedClass);
-      // }, 1100);
-    } else {
-      console.error('Navigator clipboard api needs a secure context (https)!');
+    try {
+      await navigator.clipboard.writeText(stableLinkContent.value);
+    } catch {
+      // Keep the URL selected for manual copying if permission was denied.
+      return;
     }
+    if (attempt !== copyAttempt) return;
+    copyBtn.classList.add(copiedClass);
+    copyBtn.querySelector('span').setAttribute('role', 'status');
   });
 };
 
@@ -49,10 +56,9 @@ const show = () => {
 
 const hide = () => {
   stableLink.classList.remove(showClass);
-  copyBtn.classList.remove(copiedClass);
+  resetCopyStatus();
   stableLinkToggle.setAttribute('aria-expanded', false);
   stableLinkTooltip.setAttribute('aria-hidden', true);
-  copyBtn.querySelector('span').removeAttribute('role');
 
   open = false;
 };

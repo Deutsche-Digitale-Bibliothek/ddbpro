@@ -213,7 +213,7 @@
           max-height: calc(100vh - 304px);
         }
         @include bp(l) {
-          max-height: auto;
+          max-height: none;
           @include spacing(padding, tiny, right);
         }
         margin-top: auto;

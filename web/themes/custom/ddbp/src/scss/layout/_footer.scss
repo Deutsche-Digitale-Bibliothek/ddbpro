@@ -50,16 +50,7 @@
 
 .footer__menu {
     a {
-        &:focus {
-            outline: none;
-            border: 1px solid $color-white !important;
-            box-shadow: 0 0 20px $color-white;
-        }
-
-        &:focus:not(:focus-visible) {
-            border: none !important;
-            box-shadow: 0 0 0 transparent;
-        }
+        @include focus($color-white);
     }
 }
 
@@ -120,16 +111,7 @@
             }
         }
 
-        &:focus {
-            outline: none;
-            border: 1px solid $color-white !important;
-            box-shadow: 0 0 20px $color-white;
-        }
-
-        &:focus:not(:focus-visible) {
-            border: none !important;
-            box-shadow: 0 0 0 transparent;
-        }
+        @include focus($color-white);
 
         // background for hover
         &:before {
@@ -154,16 +136,7 @@
 
 .footer__copyright {
     button, a {
-        &:focus {
-            outline: none;
-            border: 1px solid $color-white !important;
-            box-shadow: 0 0 20px $color-white;
-        }
-
-        &:focus:not(:focus-visible) {
-            border: none !important;
-            box-shadow: 0 0 0 transparent;
-        }
+        @include focus($color-white);
     }
 }
 

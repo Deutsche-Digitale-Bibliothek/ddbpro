@@ -71,7 +71,7 @@ textarea {
 
     &:focus {
         background: $color-white;
-        border: 1px solid $color-focus !important;
+        border-color: $color-focus;
         box-shadow: 0 0 20px $color-focus;
         outline: none;
     }

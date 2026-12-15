@@ -1,4 +1,5 @@
 import { throttle } from '../helpers/throttle';
+import { resolveTarget } from '../helpers/smooth-scroll';
 
 const $ = jQuery;
 const $window = $(window);
@@ -10,7 +11,7 @@ const anchorClass = 'view-faq__nav-link';
 const $anchorItems = $('.view-faq__nav');
 const anchors = $(`.${anchorClass}`);
 
-let $anchorsSections = $('.view-content__item');
+const $anchorsSections = $('.view-content__item');
 
 const scrollingOffset = 200;
 const justifyOffset = 30;
@@ -44,7 +45,7 @@ function getActiveSections() {
 }
 
 function setActive(key) {
-  const $activeAnchor = $(`.${anchorClass}[href="#${key}"]`);
+  const $activeAnchor = anchors.filter((_, anchor) => resolveTarget(anchor.hash)?.id === key);
   if (!$activeAnchor.hasClass(anchorActiveClass)) {
     anchors.removeClass(anchorActiveClass);
     $activeAnchor.addClass(anchorActiveClass);
@@ -53,21 +54,23 @@ function setActive(key) {
 
 function enableSmoothScrollingAnchors() {
   anchors.on('click', (e) => {
+    const anchor = e.currentTarget;
+    if (e.isDefaultPrevented() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+      anchor.origin !== location.origin || anchor.pathname !== location.pathname || anchor.search !== location.search) {
+      return;
+    }
+    const target = resolveTarget(anchor.hash);
+    if (!target) return;
+
     e.preventDefault();
-    let $target = $(e.currentTarget.hash);
-
-    $htmlBody.animate({
-      scrollTop: $target.offset().top - 100
-    }, speed, null, () => {
-      $target = $(e.currentTarget.hash);
-      $target.attr('tabindex', '-1');
-      $target.focus();
-
-      return false;
+    $htmlBody.stop().animate({
+      scrollTop: $(target).offset().top - 100
+    }, speed).promise().done(() => {
+      target.setAttribute('tabindex', '-1');
+      target.focus({preventScroll: true});
     });
   });
 }
-
 
 if ($anchorItems.length > 0) {
   enableSmoothScrollingAnchors();
@@ -76,16 +79,3 @@ if ($anchorItems.length > 0) {
     throttle(scrollSpy, 250);
   });
 }
-
-// Scroll to hash if coming from another page.
-$(document).ready(function () {
-  if (window.location.hash) {
-    const $hash = $(window.location.hash);
-
-    if ($hash.length > 0) {
-      $htmlBody.stop().animate({
-        scrollTop: $hash.offset().top - scrollingOffset
-      }, speed);
-    }
-  }
-});

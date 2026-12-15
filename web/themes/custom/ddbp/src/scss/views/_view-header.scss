@@ -131,26 +131,13 @@
         font-weight: font-weight(semi-bold);
         line-height: inherit;
         
-        &:focus {
-          outline: none;
-          border: none !important;
-          box-shadow: none;
-        }
-        
-        &:focus:not(:focus-visible) {
-            border: none !important;
+        &:focus-visible {
+            outline: none;
             box-shadow: none;
         }
-        
-        &:focus > span {
-          outline: none;
-          border: 1px solid $color-focus !important;
-          box-shadow: 0 0 20px $color-focus;
-        }
-        
-        &:focus:not(:focus-visible) > span {
-            border: none !important;
-            box-shadow: 0 0 0 transparent;
+
+        &:focus-visible > span {
+            @include focus-ring;
         }
      }
 
@@ -209,6 +196,11 @@
 .view-header__text-wrapper {
     display: flex;
     width: 100%;
+
+    p {
+        font-weight: font-weight(regular);
+    }
+
     a {
         text-decoration: underline;
         

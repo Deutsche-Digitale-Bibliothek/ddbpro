@@ -8,6 +8,7 @@
 @include meta.load-css('setup/reset');
 @include meta.load-css('setup/responsive-values');
 @include meta.load-css('setup/fonts');
+@import 'mixins/focus';
 @import 'setup/base-styles';
 
 // mixins
@@ -15,7 +16,6 @@
 @import 'mixins/button-reset';
 @import 'mixins/fac-icon';
 @import 'mixins/fac-icon-blanklink';
-@import 'mixins/focus';
 @import 'mixins/hyphens';
 @import 'mixins/placeholder';
 @import 'mixins/red-line';

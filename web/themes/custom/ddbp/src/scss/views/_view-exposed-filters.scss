@@ -217,14 +217,8 @@
             }
         }
 
-        &:focus-within {
-          border: 1px solid $color-focus !important;
-          box-shadow: 0 0 20px $color-focus;
-        }
-
-        &:focus-within:has(input:not(:focus-visible)) {
-            border: 1px solid rgba($color-black, 0.42) !important;
-            box-shadow: 0 0 0 transparent;
+        &:has(input:focus-visible) {
+            @include focus-ring;
         }
 
         &:active {

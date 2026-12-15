@@ -7,15 +7,8 @@
     background: $color-main;
     overflow: hidden;
     
-    &:focus-within:has(a.announcement__link) {
-        outline: none;
-        border: 1px solid $color-focus !important;
-        box-shadow: 0 0 20px $color-focus;
-    }
-    
-    &:focus-within:has(a.announcement__link:not(:focus-visible)) {
-        border: none !important;
-        box-shadow: 0 0 0 transparent;
+    &:has(a.announcement__link:focus-visible) {
+        @include focus-ring;
     }
 }
 
@@ -29,9 +22,9 @@
     grid-template-columns: 1fr auto;
     width: 100%;
     
-    &:focus {
-        border: none !important;
-        box-shadow: 0 0 0 transparent;
+    &:focus-visible {
+        outline: none;
+        box-shadow: none;
     }
     
     @include bp(l) {

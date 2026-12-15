@@ -3,7 +3,7 @@ import overlay from '@/js/helpers/overlay';
 
 const $ = jQuery;
 
-$(window).on('load', () => {
+$(() => {
   const subMenuButtons = $('button.menu-item__link');
   $('.sub-menu-items .menu-item a, .sub-menu-items .menu-item button').attr('tabindex', -1);
   $('.sub-menu-items ul.menu-items').attr('aria-hidden', true);
