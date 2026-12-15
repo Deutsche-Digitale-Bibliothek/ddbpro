@@ -4,7 +4,7 @@ namespace Drupal\ddbp_tools\Plugin\Block;
 
 use Drupal\config_pages\Entity\ConfigPages;
 use Drupal\Core\Block\BlockBase;
-use Drupal\Core\Url;
+use Drupal\Core\Cache\CacheableMetadata;
 
 /**
  * Fetches certain information from the front page and displays it
@@ -16,38 +16,56 @@ use Drupal\Core\Url;
  *   category = @Translation("Custom"),
  * )
  */
-
 class ParticipationBlock extends BlockBase {
 
   /**
    * {@inheritdoc}
    */
-  public function build() {
-    // Get front page entity.
+  public function build(): array {
     $front_page = ConfigPages::config('front_page');
+    if (!$front_page) {
+      // A newly created front page must also invalidate the empty block.
+      return [
+        '#cache' => [
+          'tags' => ['config_pages_list'],
+          'contexts' => ['languages:language_interface'],
+        ],
+      ];
+    }
 
-    // Build a nice data array for the participation twig partial.
     $data = [
       'headline' => $front_page->field_participation_headline->value,
       'description' => $front_page->field_participation_description->view('full'),
       'steps' => $front_page->field_participation_steps,
-      'linkPrimary' => [
-        'url' => Url::fromUri($front_page->field_participation_cta_left->uri),
-        'text' => $front_page->field_participation_cta_left->title,
+    ];
+    $primary = $front_page->field_participation_cta_left->first();
+    if ($primary?->uri) {
+      $data['linkPrimary'] = [
+        'url' => $primary->getUrl(),
+        'text' => $primary->title,
         'type' => 'primary',
-      ],
-      'linkSecondary' => [
-        'url' => Url::fromUri($front_page->field_participation_cta_right->uri),
-        'text' => $front_page->field_participation_cta_right->title,
+      ];
+    }
+    $secondary = $front_page->field_participation_cta_right->first();
+    if ($secondary?->uri) {
+      $data['linkSecondary'] = [
+        'url' => $secondary->getUrl(),
+        'text' => $secondary->title,
         'type' => 'secondary',
         'bg' => 'light',
-      ],
-    ];
+      ];
+    }
 
-    return [
+    $build = [
       '#theme' => 'participation_block',
       'data' => $data,
     ];
+    // A newly translated page can replace the fallback for this language.
+    CacheableMetadata::createFromObject($front_page)
+      ->addCacheTags(['config_pages_list'])
+      ->addCacheContexts(['languages:language_interface'])
+      ->applyTo($build);
+    return $build;
   }
 
 }

@@ -20,10 +20,10 @@
     </ul>
   </div>
   <div class="participation__links links-siblings">
-    {% if data.linkPrimary %}
+    {% if data.linkPrimary.url %}
       {% include '@ddbp/partials/link-button.html.twig' with { link: data.linkPrimary } %}
     {% endif %}
-    {% if data.linkSecondary %}
+    {% if data.linkSecondary.url %}
       {% include '@ddbp/partials/link-button.html.twig' with { link: data.linkSecondary } %}
     {% endif %}
   </div>

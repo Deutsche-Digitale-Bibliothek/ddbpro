@@ -61,7 +61,7 @@ class AggregatorsBlock extends BlockBase implements ContainerFactoryPluginInterf
     $nids = $query->accessCheck(TRUE)
                   ->condition('type', 'aggregator_portrait')
                   ->condition('status', 1)
-                  ->pager(3)
+                  ->range(0, 3)
                   ->addTag('randomize')
                   ->execute();
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);

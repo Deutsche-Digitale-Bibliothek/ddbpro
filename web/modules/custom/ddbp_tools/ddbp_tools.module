@@ -143,7 +143,7 @@ function ddbp_tools_theme_suggestions_user_alter(array &$suggestions, array $var
 function ddbp_tools_preprocess_views_view__faq(array &$variables) {
   $categories = [];
   foreach ($variables['rows'] as $row) {
-    $categories[] = trim(strip_tags($row['#title']));
+    $categories[] = trim(strip_tags((string) $row['#title']));
   }
 
   $variables['attachment_after'] = $categories;
@@ -183,7 +183,7 @@ function ddbp_tools_preprocess_views_view(array &$variables) {
     // Iteriere durch die Hauptzeilen der Ansicht.
     foreach ($variables['rows'] as $index1 => $main_row) {
       // Verwende den Titel des Gruppenelements als Basis für den Cache-Key.
-      $cache_key = $main_row['#title']->__toString();
+      $cache_key = (string) $main_row['#title'];
 
       if (isset($main_row['#rows'])) {
         // Iteriere durch die verschachtelten Zeilen.

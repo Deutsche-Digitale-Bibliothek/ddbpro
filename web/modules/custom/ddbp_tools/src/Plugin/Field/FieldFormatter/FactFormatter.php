@@ -39,7 +39,7 @@ class FactFormatter extends FormatterBase {
         ],
         'value' => [
           '#type' => 'processed_text',
-          '#text' => ($item->fact_value) ? $item->fact_value : '',
+          '#text' => $item->fact_value ?? '',
           '#format' => 'basic_html',
         ],
       ];
