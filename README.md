@@ -40,7 +40,8 @@ Drupal-Config-Export ausgeschlossen.
 
 Die Beispielpfade `/var/www/html/private` und `/tmp` gelten für den Container
 und müssen lokal angepasst werden. Nach Änderungen an Redis- oder SMTP-Werten
-den Pod neu starten und `vendor/bin/drush cache:rebuild` ausführen.
+den Pod neu starten und `php vendor/bin/dr cache:rebuild --no-interaction`
+ausführen.
 
 ## Container
 
@@ -69,9 +70,9 @@ Der Webserver benötigt `web/` als Document Root. Nach Code- oder
 Konfigurationsänderungen:
 
 ```shell
-vendor/bin/drush updatedb -y
-vendor/bin/drush config:import -y
-vendor/bin/drush cache:rebuild
+php vendor/bin/dr updatedb --no-interaction
+php vendor/bin/dr config:import --no-interaction
+php vendor/bin/dr cache:rebuild --no-interaction
 ```
 
 Weitere Frontend-Befehle: `yarn build` für Produktion und `yarn build-watch`

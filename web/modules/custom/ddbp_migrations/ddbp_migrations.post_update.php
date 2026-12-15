@@ -60,7 +60,7 @@ function ddbp_migrations_post_update_glossary_body_format(&$sandbox = NULL) {
  * the external vocnet URIs and external links will lack target="_blank" and
  * data-tooltip attributes. A full migration re-import is required to restore
  * all link attributes correctly:
- *   drush migrate:import ddbp_glossary --update
+ *   php vendor/bin/dr php:eval 'ddbp_migrations_glossary();'
  */
 function ddbp_migrations_post_update_glossary_body_decode_html(&$sandbox = NULL) {
   $storage = \Drupal::entityTypeManager()->getStorage('node');

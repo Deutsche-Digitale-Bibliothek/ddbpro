@@ -7,15 +7,15 @@ CACHEREBUILD_ON_STARTUP="${CACHEREBUILD_ON_STARTUP:-no}";
 
 if [ "$UPDATEDB_ON_STARTUP" = "yes" ]; then
   echo "Start Drupal Update DB...";
-  /var/www/html/vendor/bin/drush -y --root /var/www/html/web updatedb;
+  php /var/www/html/vendor/bin/dr updatedb --no-interaction
 fi;
 
 if [ "$CONFIG_IMPORT_ON_STARTUP" = "yes" ]; then
   echo "Start Drupal Config Import...";
-  /var/www/html/vendor/bin/drush -y --root /var/www/html/web config:import;
+  php /var/www/html/vendor/bin/dr config:import --no-interaction
 fi;
 
 if [ "$CACHEREBUILD_ON_STARTUP" = "yes" ]; then
   echo "Start Drupal Cache Rebuild...";
-  /var/www/html/vendor/bin/drush -y --root /var/www/html/web cache-rebuild;
+  php /var/www/html/vendor/bin/dr cache:rebuild --no-interaction
 fi;
