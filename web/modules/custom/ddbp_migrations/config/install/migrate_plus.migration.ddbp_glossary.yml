@@ -59,11 +59,14 @@ process:
     plugin: default_value
     default_value: 'basic_html'
   field_uri:
-    plugin: concat
-    delimiter: '/'
-    source:
-      - constants/uri_path
-      - id
+    -
+      plugin: concat
+      delimiter: '/'
+      source:
+        - constants/uri_path
+        - id
+    -
+      plugin: ddbp_preserve_glossary_uri
   field_alternatives: alternatives
   field_last_modified: last_modified
 # Destination
@@ -71,6 +74,7 @@ destination:
   plugin: 'entity:node'
   default_bundle: glossary_term
   overwrite_properties:
+    - field_uri
     - body
     - field_alternatives
     - field_last_modified
