@@ -19,7 +19,7 @@ module.exports = (_, { mode }) => {
         context: src,
         entry: {
             app: './main.js',
-            ajax: ['./js/ajax.js', './scss/ajax.scss'],
+            ajax: './scss/ajax.scss',
             progress: './scss/progress.scss',
             webform: './scss/webform.scss',
         },

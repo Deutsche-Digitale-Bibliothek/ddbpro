@@ -14,10 +14,6 @@ ajax:
   css:
     component:
       assets/css/ajax.css: {}
-  js:
-    assets/js/ajax.js: {}
-  dependencies:
-    - core/drupal
 
 progress:
   css:
