@@ -265,6 +265,8 @@
             background: url('../images/logo-signet-main.svg') no-repeat;
             transform: translate(-100%, -100%);
             z-index: $headerZIndex + 1;
+            // The transparent part of the signet can overlap the fixed menu.
+            pointer-events: none;
 
             @include bp(l) {
                 content: '';
