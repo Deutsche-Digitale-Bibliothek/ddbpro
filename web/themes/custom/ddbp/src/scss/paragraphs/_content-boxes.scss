@@ -32,6 +32,39 @@
     height: inherit;
 }
 
+a.content-box {
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+        outline: 2px solid $color-grey-dark;
+        outline-offset: 5px;
+        box-shadow: none;
+
+        h3 {
+            color: $color-main-dark;
+        }
+    }
+
+    @media (any-hover: hover) {
+        h3 {
+            transition: color $duration-fast $easing-default;
+        }
+
+        &:hover h3 {
+            color: $color-main-dark;
+        }
+
+        .fa-arrow-right {
+            transform: translateX(0);
+            transition: transform $duration-fast $easing-default;
+        }
+
+        &:is(:hover, :focus-visible) .fa-arrow-right {
+            transform: translateX(10px);
+        }
+    }
+}
+
 .content-box__image {
     @include spacing(margin, small, bottom);
     height: 195px;
@@ -50,5 +83,16 @@
 }
 
 .content-box__link {
+    @include text(p1);
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
     margin-top: auto;
+    color: $color-main;
+    font-weight: font-weight(semi-bold);
+
+    i {
+        flex-shrink: 0;
+        font-size: 0.87em;
+    }
 }

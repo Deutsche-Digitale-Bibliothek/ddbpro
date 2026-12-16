@@ -1,15 +1,12 @@
 {% extends "paragraph.html.twig" %}
 
 {% set cta = content.field_cta[0]|default(null) %}
+{% set url = cta['#url'] ?? null %}
+{% set hasLink = url and url.toString()|trim not in ['', '#'] %}
+{% set headline = content.field_headline[0]['#context'].value|default('')|trim %}
+{% set titleId = 'paragraph_' ~ paragraph.id() ~ '_title' %}
+{% set linkId = 'paragraph_' ~ paragraph.id() ~ '_link' %}
 {% set descriptionText = content.field_description[0]['#context'].value|default('') %}
-
-{% set link = {
-  modifier: 'content-boxes',
-  url: cta ? cta['#url'] : null,
-  text: cta ? cta['#title'] : '',
-  target: cta and cta['#options']['attributes']['target'] == '_blank',
-  'aria-describedby': 'paragraph_' ~ paragraph.id() ~ '_title',
-} %}
 
 {% set responsiveImage = {
   images: (content.field_image[0]|default(null) and content.field_image[0].images) ? content.field_image[0].images : [],
@@ -17,25 +14,42 @@
 } %}
 
 {% block paragraphContent %}
-  <div class="content-box">
+  {% set boxContent %}
     <div class="content-box__image">
       {% if content.field_image[0]|default(null) %}
         {% include '@ddbp/partials/responsive-image.html.twig' with responsiveImage %}
       {% endif %}
     </div>
     <div class="content-box__title">
-      <h3 class="h4" id="paragraph_{{ paragraph.id() }}_title">{{ content.field_headline[0]['#context'].value|default('') }}</h3>
+      <h3 class="h4" id="{{ titleId }}">{{ headline }}</h3>
     </div>
     {% if descriptionText %}
       <div class="content-box__text">
         <p>{{ descriptionText }}</p>
       </div>
     {% endif %}
-    {% if cta %}
+    {% if hasLink %}
+      {% set label = cta['#title']|default('')|trim %}
+      {% set newWindow = (cta['#options']['attributes']['target'] ?? url.getOption('attributes').target ?? '') == '_blank' %}
       <div class="content-box__link">
-        {# text link #}
-        {% include '@ddbp/partials/link.html.twig' with link %}
+        <span id="{{ linkId }}">
+          {{ label and label != headline ? label : 'Zum Beitrag'|t }}
+          {% if newWindow %}
+            <span class="visually-hidden">{{ 'Öffnet in einem neuen Fenster.'|t }}</span>
+          {% endif %}
+        </span>
+        <i aria-hidden="true" class="fa-solid {{ newWindow ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' }}"></i>
       </div>
     {% endif %}
-  </div>
+  {% endset %}
+
+  {% if hasLink %}
+    {{ link(boxContent, url, (cta['#options']['attributes']|default({}))|merge({
+      class: ['content-box'],
+      'aria-labelledby': linkId ~ ' ' ~ titleId,
+      draggable: 'false',
+    })) }}
+  {% else %}
+    <div class="content-box">{{ boxContent }}</div>
+  {% endif %}
 {% endblock %}
