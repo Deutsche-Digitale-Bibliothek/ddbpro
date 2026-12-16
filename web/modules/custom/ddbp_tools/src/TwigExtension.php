@@ -4,6 +4,7 @@ namespace Drupal\ddbp_tools;
 
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Mail\MailFormatHelper;
 use Drupal\Core\Path\CurrentPathStack;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Twig\Extension\AbstractExtension;
@@ -41,42 +42,78 @@ class TwigExtension extends AbstractExtension {
   }
 
   /**
-   * Returns link to ICS file containing all given events
+   * Builds the iCalendar download for a selection of events.
    *
-   * @param array $data
-   *
-   * @return string
+   * All-day end dates are exclusive, just like timed end dates.
    */
-  public function calendarLinkMultiple($data) {
+  public function calendarLinkMultiple(array $data): string {
     $berlin = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin'));
-    $ical = 'BEGIN:VCALENDAR' . chr(10) .
-      'VERSION:2.0' . chr(10) .
-      'PRODID:-//Date iCal//NONSGML kigkonsult.se iCalcreator 2.20.4//' . chr(10) .
-      'METHOD:PUBLISH' . chr(10) .
-      'X-WR-CALNAME;VALUE=TEXT:Termine von DDBpro';
+    $lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Deutsche Digitale Bibliothek//DDBpro//DE',
+      'X-WR-CALNAME:Termine von DDBpro',
+    ];
 
     foreach ($data as $key => $value) {
-      $uid = md5(sprintf(
+      // Keep the identifiers of previously exported lists.
+      $uid = $value['uid'] ?? md5(sprintf(
         '%s%s%s%s',
         $value['title'],
         $value['description'],
         $value['location'],
         $value['start_date'],
-      ));
+      )) . $key;
 
-      $ical .= chr(10) . 'BEGIN:VEVENT' . chr(10);
-      $ical .= 'UID:' . $uid . $key . chr(10);
-      $ical .= 'SUMMARY:' . $value['title'] . chr(10);
-      $ical .= 'DTSTART;TZID=Europe/Berlin:' . $berlin->setTimestamp($value['start_date'])->format('Ymd\THis') . chr(10);
-      $ical .= 'DTEND;TZID=Europe/Berlin:' . $berlin->setTimestamp($value['end_date'])->format('Ymd\THis') . chr(10);
-      $ical .= 'DESCRIPTION:' . addcslashes($value['description'], "\n") . chr(10);
-      $ical .= 'LOCATION:' . addcslashes($value['location'], "\n") . chr(10);
-      $ical .= 'END:VEVENT' . chr(10);
+      $lines[] = 'BEGIN:VEVENT';
+      $lines[] = 'UID:' . $uid;
+      $lines[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z', $value['changed'] ?? NULL);
+      $lines[] = 'SUMMARY:' . self::calendarText($value['title']);
+      if (!empty($value['all_day'])) {
+        $lines[] = 'DTSTART;VALUE=DATE:' . $berlin->setTimestamp($value['start_date'])->format('Ymd');
+        $lines[] = 'DTEND;VALUE=DATE:' . $berlin->setTimestamp($value['end_date'])->format('Ymd');
+      }
+      else {
+        $lines[] = 'DTSTART:' . gmdate('Ymd\THis\Z', $value['start_date']);
+        $lines[] = 'DTEND:' . gmdate('Ymd\THis\Z', $value['end_date']);
+      }
+      if (!empty($value['description'])) {
+        $description = MailFormatHelper::htmlToText($value['description']);
+        $lines[] = 'DESCRIPTION:' . self::calendarText(trim($description));
+      }
+      if (!empty($value['location'])) {
+        $lines[] = 'LOCATION:' . self::calendarText(trim($value['location']));
+      }
+      $lines[] = 'END:VEVENT';
     }
 
-    $ical .= 'END:VCALENDAR';
+    $lines[] = 'END:VCALENDAR';
+    $ical = '';
+    foreach ($lines as $line) {
+      // Fold at 75 octets without splitting a UTF-8 character (RFC 5545).
+      while (strlen($line) > 75) {
+        $part = mb_strcut($line, 0, 75, 'UTF-8');
+        $ical .= $part . "\r\n";
+        $line = ' ' . substr($line, strlen($part));
+      }
+      $ical .= $line . "\r\n";
+    }
 
-    return 'data:text/calendar;charset=utf8;base64,' . base64_encode($ical);
+    return 'data:text/calendar;charset=utf-8;base64,' . base64_encode($ical);
+  }
+
+  /**
+   * Escapes plain text for an iCalendar property.
+   */
+  private static function calendarText(string $text): string {
+    return strtr($text, [
+      '\\' => '\\\\',
+      ';' => '\;',
+      ',' => '\,',
+      "\r\n" => '\n',
+      "\r" => '\n',
+      "\n" => '\n',
+    ]);
   }
 
   /**

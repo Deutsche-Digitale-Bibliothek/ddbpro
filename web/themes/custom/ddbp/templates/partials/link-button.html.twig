@@ -29,14 +29,16 @@
     <span>{{ link.text }}</span>
   </a>
 
-{# link participate #}
-{% elseif link.participate %}
+{# Calendar download #}
+{% elseif link.calendar_filename %}
   <a href="{{ link.url }}"
-     aria-label="{{ link.aria_label }}"
+    download="{{ link.calendar_filename }}"
+    type="text/calendar"
     class="{{ classes|join(' ')|trim }}">
     <i aria-hidden="true" class="fa-regular fa-calendar-plus"></i>
 
     <span>{{ link.text }}</span>
+    <span class="visually-hidden">{{ 'iCalendar-Datei herunterladen' | t }}</span>
   </a>
 
 {# link external #}

@@ -8,6 +8,14 @@
     @include spacing(margin, huge, bottom);
     color: $color-main;
     font-weight: font-weight(semi-bold);
+
+    &:has(+ .event__calendar) {
+        @include spacing(margin, small, bottom);
+    }
+}
+
+.event__calendar {
+    @include spacing(margin, large, bottom);
 }
 
 .event__teaser {

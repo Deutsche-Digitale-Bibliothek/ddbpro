@@ -8,24 +8,23 @@
 {% set startDateRaw = node.field_date.start_date.getTimestamp() %}
 {% set endDateRaw = node.field_date.end_date.getTimestamp() %}
 
-{% set ics_link = calendar_link(
-  'ics',
-  node.title,
-  node.field_date.start_date,
-  node.field_date.end_date,
-  false,
-  node.field_description,
-  node.field_location
-) %}
-
-{% set linkPrimary = {
-  url: ics_link,
-  text: 'Termin speichern' | t,
-  aria_label: 'iCalendar Datei zu der Veranstaltung herunterladen',
-  target: true,
-  participate: true,
-  type: 'primary',
-} %}
+{% if calendar_end %}
+  {% set calendarLink = {
+    url: calendar_link_multiple([{
+      uid: node.uuid.value,
+      changed: node.changed.value,
+      title: node.title.value,
+      description: node.field_description.value,
+      location: node.field_location.value,
+      start_date: startDateRaw,
+      end_date: calendar_end,
+      all_day: calendar_all_day,
+    }]),
+    text: 'Zum Kalender hinzufügen' | t,
+    calendar_filename: 'ddbpro-termin-' ~ node.id ~ '.ics',
+    type: 'primary',
+  } %}
+{% endif %}
 
 {% set linkSecondary = {
   url: path('view.latest_events.latest_events'),
@@ -75,6 +74,11 @@
                 {% endif %}
               {% endif %}
             </div>
+            {% if calendar_end %}
+              <div class="event__calendar" data-end="{{ calendar_end }}">
+                {% include '@ddbp/partials/link-button.html.twig' with { link: calendarLink } %}
+              </div>
+            {% endif %}
           </div>
         </div>
         <div class="row-grid__sidebar">
@@ -129,9 +133,6 @@
             {% endif %}
 
             <div class="event__links links-siblings">
-              {% if ('now'|date('U') < endDateRaw) %}
-                {% include '@ddbp/partials/link-button.html.twig' with { link: linkPrimary } %}
-              {% endif %}
               {% include '@ddbp/partials/link-button.html.twig' with { link: linkSecondary } %}
             </div>
           </div>

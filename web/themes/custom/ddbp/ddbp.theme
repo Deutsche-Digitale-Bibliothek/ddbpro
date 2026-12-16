@@ -6,6 +6,7 @@
  */
 
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
 
@@ -17,6 +18,40 @@ function ddbp_preprocess_menu_local_tasks(array &$variables): void {
   foreach (Element::children($variables['primary']) as $key) {
     $variables['primary'][$key]['#level'] = 'primary';
   }
+}
+
+/**
+ * Offers the calendar download until the event ends.
+ */
+function ddbp_preprocess_node__event__full(array &$variables): void {
+  $range = $variables['node']->get('field_date')->first();
+  $timezone = new DateTimeZone('Europe/Berlin');
+  $start = $range?->start_date?->getPhpDateTime()->setTimezone($timezone);
+  $end = $range?->end_date?->getPhpDateTime()->setTimezone($timezone);
+  if (!$start || !$end || $end < $start) {
+    return;
+  }
+
+  // Two midnight values represent dates without times, including the last day.
+  $all_day = $start->format('H:i') === '00:00' && $end->format('H:i') === '00:00';
+  if ($all_day) {
+    $end->modify('tomorrow midnight');
+  }
+
+  $deadline = $end->getTimestamp();
+  $remaining = $deadline - \Drupal::time()->getRequestTime();
+  if ($remaining <= 0) {
+    return;
+  }
+
+  $variables['calendar_end'] = $deadline;
+  $variables['calendar_all_day'] = $all_day;
+  $variables['#cache']['max-age'] = Cache::mergeMaxAges(
+    $variables['#cache']['max-age'] ?? Cache::PERMANENT,
+    $remaining,
+  );
+  // Drupal's anonymous page cache uses Expires instead of render cache max-age.
+  $variables['#attached']['http_header'][] = ['Expires', gmdate(DATE_RFC7231, $deadline)];
 }
 
 /**
