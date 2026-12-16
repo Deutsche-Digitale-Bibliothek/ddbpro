@@ -36,6 +36,8 @@
     right: -18px;
     left: -18px;
     display: flex;
+    border-radius: 3px;
+    outline: 1px solid rgba($color-black, 0.42);
     opacity: 0;
     transition-duration: $duration-medium;
     transition-property: opacity, visibility;
@@ -47,14 +49,17 @@
         left: auto;
     }
 
+    &:focus-within {
+        @include focus-ring;
+    }
+
     input[type='text'] {
-        border-right: 0;
-        margin-left: 5px;
-        width: calc(100% + 5px);
+        border: 0;
+        border-radius: 3px 0 0 3px;
 
         &:focus {
             background: $color-bg;
-            border-right: 0 !important;
+            box-shadow: none;
         }
     }
 }
@@ -62,7 +67,7 @@
 .stable-link__tooltip-content-wrapper {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     flex: 1;
     border-radius: 3px 0 0 3px;
@@ -77,13 +82,12 @@
         resize: none;
     }
 
-    // mimic the input styling
-    // we need it for width
+    // Measure the URL with a trailing space that won't collapse.
     &:after {
         @include rsa(height, 50px, 57px);
         @include spacing(padding, very-small, right left);
         @include text(p1);
-        content: attr(data-value) ' ';
+        content: attr(data-value) '\00a0';
         width: 100%;
         opacity: 0;
         visibility: hidden;
@@ -104,15 +108,17 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    border: 1px solid rgba($color-black, 0.42);
+    border-left: 1px solid rgba($color-black, 0.42);
     border-radius: 0 3px 3px 0;
     background: $color-bg;
     cursor: pointer;
 
-    &:focus:not(:focus-visible) {
-      border: 1px solid rgba($color-black, 0.42) !important;
+    &:focus-visible {
+        outline: 2px solid $color-grey-dark;
+        outline-offset: -5px;
+        box-shadow: none;
     }
-    
+
     // arrow
     &:before,
     &:after {
@@ -131,6 +137,10 @@
         border-bottom-color: rgba($color-black, 0.42);
         border-width: 7px;
         margin-left: -7px;
+
+        .stable-link__tooltip:focus-within & {
+            border-bottom-color: $color-focus;
+        }
     }
 
     // arrow background

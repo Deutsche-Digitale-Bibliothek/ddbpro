@@ -1,6 +1,13 @@
 // form on CT Article & CT Department
 .node-form {
     @include spacing(margin, massive, bottom);
+
+    .tiny-label:focus-visible {
+        outline: none;
+        box-shadow: none;
+        text-decoration: underline 2px;
+        text-underline-offset: 0.3em;
+    }
 }
 
 .node-form__form {
