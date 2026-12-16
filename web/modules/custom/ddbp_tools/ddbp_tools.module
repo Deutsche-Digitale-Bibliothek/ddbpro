@@ -70,22 +70,6 @@ function ddbp_tools_page_attachments_alter(array &$page) {
 }
 
 /**
- * Implements hook_library_info_alter().
- */
-function ddbp_tools_library_info_alter(array &$libraries, string $extension): void {
-  // These scripts use CKEditor5.dll or Drupal as soon as they are loaded.
-  $dependencies = [
-    'ckeditor5_plugin_pack' => ['drupal_powered_by' => 'core/ckeditor5'],
-    'gin' => ['gin_description_toggle' => 'core/drupal'],
-  ];
-  foreach ($dependencies[$extension] ?? [] as $name => $dependency) {
-    if (isset($libraries[$name]) && !in_array($dependency, $libraries[$name]['dependencies'] ?? [], TRUE)) {
-      $libraries[$name]['dependencies'][] = $dependency;
-    }
-  }
-}
-
-/**
  * Adds tweaks to certain edit forms.
  *
  * Implements hook_form_alter().
