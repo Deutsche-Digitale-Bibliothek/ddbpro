@@ -35,7 +35,7 @@
         "drupal/calendar_link": "^3.0",
         "drupal/ckeditor5_plugin_pack": "^1.5",
         "drupal/classy": "^2.0",
-        "drupal/clientside_validation": "^4.1",
+        "drupal/clientside_validation": "^11.0.1",
         "drupal/config_entity_reference_selection": "^2.0",
         "drupal/config_pages": "^4.0",
         "drupal/core-composer-scaffold": "^11",
@@ -130,16 +130,16 @@
         ]
     },
     "extra": {
-    	"drupal-scaffold": {
+        "drupal-scaffold": {
             "initial": {
                 ".editorconfig": "../.editorconfig",
                 ".gitattributes": "../.gitattributes"
             },
             "locations": {
                 "web-root": "web/"
-        },
+            },
             "file-mapping": {
-            	"[web-root]/robots.txt": false,
+                "[web-root]/robots.txt": false,
                 "[web-root]/README.md": false
             }
         },
